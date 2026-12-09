@@ -11,6 +11,7 @@
   <meta property="og:description" content="Kubernetes, Terraform, GitOps y plataformas de datos en Azure y AWS. Con base en Texas, EE. UU."/>
   <meta property="og:url" content="https://hyonabadguy.github.io/cv-hector/index.es.html"/>
   <meta property="og:locale" content="es_MX"/>
+  <link rel="canonical" href="https://hyonabadguy.github.io/cv-hector/index.es.html"/>
   <link rel="alternate" hreflang="en" href="https://hyonabadguy.github.io/cv-hector/"/>
   <link rel="alternate" hreflang="es" href="https://hyonabadguy.github.io/cv-hector/index.es.html"/>
     <meta property="og:image" content="https://hyonabadguy.github.io/cv-hector/og-image.png"/>
@@ -21,7 +22,6 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=EB+Garamond:wght@500&display=swap" rel="stylesheet"/>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
   <script>try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
     :root {
@@ -38,20 +38,7 @@
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body { background: var(--peach); color: var(--dark); font-family: var(--mono); overflow-x: hidden; cursor: none; }
-
-    /* CURSOR */
-    #cursor { position: fixed; width: 14px; height: 14px; background: var(--dark); pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); clip-path: polygon(0 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%); transition: background 0.15s; }
-    #cursor.hover { background: var(--amber); transform: translate(-50%,-50%) scale(1.5); }
-    a, button { cursor: none; }
-
-    /* BOOT */
-    #boot-screen { position: fixed; inset: 0; background: var(--boot-bg); z-index: 1000; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 3rem 4rem; transition: opacity 0.8s ease; }
-    #boot-screen.hidden { opacity: 0; pointer-events: none; }
-    .boot-title { font-family: var(--pixel); font-size: clamp(1rem,2.5vw,1.4rem); color: var(--peach); margin-bottom: 1.2rem; letter-spacing: 0.06em; }
-    .boot-bar-wrap { width: min(800px,85vw); border: 2px dashed rgba(240,200,168,0.5); padding: 4px; margin-bottom: 1rem; }
-    .boot-bar-inner { height: 40px; background: var(--peach); width: 0%; transition: width 1.6s cubic-bezier(0.4,0,0.2,1); }
-    .boot-subtitle { font-family: var(--pixel); font-size: clamp(0.5rem,1.2vw,0.72rem); color: var(--peach); opacity: 0.65; letter-spacing: 0.08em; }
+    body { background: var(--peach); color: var(--dark); font-family: var(--mono); overflow-x: hidden; }
 
     .nav-btn { border: 0; display: grid; place-items: center; }
     .nav-btn svg { width: 20px; height: 20px; }
@@ -133,8 +120,7 @@
     .counter-label { font-family: var(--pixel); font-size: 0.4rem; color: var(--dark); opacity: 0.55; letter-spacing: 0.08em; margin-top: 0.4rem; display: block; }
 
     /* EXP / EDUCATION / CERT blocks */
-    .exp-block, .edu-block, .cert-block { margin-bottom: 3.5rem; padding-bottom: 3.5rem; border-bottom: 1px dashed rgba(58,53,48,0.3); opacity: 0; transform: translateY(16px); transition: opacity 0.55s ease, transform 0.55s ease; }
-    .exp-block.visible, .edu-block.visible, .cert-block.visible { opacity: 1; transform: none; }
+    .exp-block, .edu-block, .cert-block { margin-bottom: 3.5rem; padding-bottom: 3.5rem; border-bottom: 1px dashed rgba(58,53,48,0.3); }
     .exp-block:last-child, .edu-block:last-child, .cert-block:last-child { border-bottom: none; }
     .exp-role { display: inline-block; font-family: var(--pixel); font-size: clamp(0.48rem,1.3vw,0.72rem); color: var(--peach); background: var(--dark); padding: 0.35rem 0.8rem; margin-bottom: 0.6rem; letter-spacing: 0.05em; }
     .edu-degree { display: inline-block; font-family: var(--pixel); font-size: clamp(0.44rem,1.1vw,0.65rem); color: var(--peach); background: var(--dark); padding: 0.32rem 0.7rem; margin-bottom: 0.6rem; letter-spacing: 0.05em; }
@@ -158,10 +144,9 @@
 
     /* PROJECTS ACCORDION */
     .projects-grid { display: flex; flex-direction: column; }
-    .project-card { border-bottom: 1px dashed rgba(58,53,48,0.3); opacity: 0; transform: translateY(12px); transition: opacity 0.45s ease, transform 0.45s ease; }
-    .project-card.visible { opacity: 1; transform: none; }
+    .project-card { border-bottom: 1px dashed rgba(58,53,48,0.3); }
     .project-card:first-child { border-top: 1px dashed rgba(58,53,48,0.3); }
-    .project-header { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 0; gap: 1rem; cursor: none; }
+    .project-header { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 0; gap: 1rem; }
     .project-header:hover .project-title { opacity: 0.7; }
     .project-left { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
     .project-title { font-family: var(--pixel); font-size: clamp(0.5rem,1.3vw,0.72rem); color: var(--peach); background: var(--dark); padding: 0.3rem 0.7rem; display: inline-block; transition: opacity 0.2s; }
@@ -169,9 +154,6 @@
     .project-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .project-tags .tag { font-size: 0.38rem; }
     .project-toggle { font-family: var(--pixel); font-size: 0.7rem; color: var(--dark); flex-shrink: 0; transition: transform 0.3s; opacity: 0.5; }
-    .project-card.open .project-toggle { transform: rotate(45deg); opacity: 1; }
-    .project-body { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1); }
-    .project-card.open .project-body { max-height: 400px; padding-bottom: 1.5rem; }
     .project-desc { font-family: var(--pixel); font-size: clamp(0.4rem,0.9vw,0.52rem); color: var(--dark); line-height: 2.3; }
 
     /* CONTACT */
@@ -215,16 +197,6 @@
     .section-divider { opacity: 0.5; }
     section[id], h2[id] { scroll-margin-top: 5.5rem; }
 
-    /* BOOT screen: centred, with identity line, segmented bar and a skip hint */
-    #boot-screen { align-items: center; text-align: center; padding: 2rem; }
-    .boot-name { font-family: var(--pixel); font-size: clamp(0.62rem,1.6vw,0.9rem); color: var(--peach); margin-bottom: 0.7rem; letter-spacing: 0.05em; }
-    .boot-role { font-family: var(--mono); font-size: clamp(0.9rem,1.6vw,1.05rem); color: var(--peach); opacity: 0.75; margin-bottom: 2.4rem; letter-spacing: 0.06em; }
-    .boot-title { margin-bottom: 1rem; }
-    .boot-bar-wrap { width: min(520px,80vw); border: 2px solid rgba(240,200,168,0.6); padding: 4px; margin-bottom: 1rem; }
-    .boot-bar-inner { height: 22px; -webkit-mask-image: repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 18px); mask-image: repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 18px); }
-    .boot-subtitle { font-size: clamp(0.55rem,1.2vw,0.7rem); opacity: 0.8; min-height: 1.2em; }
-    .boot-skip { position: absolute; bottom: 2rem; left: 0; right: 0; font-family: var(--mono); font-size: 0.85rem; color: var(--peach); opacity: 0.5; letter-spacing: 0.08em; }
-
     :focus-visible { outline: 2px dashed var(--amber2); outline-offset: 3px; }
   
     /* DARK THEME: green phosphor terminal, high contrast */
@@ -241,10 +213,6 @@
     }
     [data-theme="dark"] body { text-shadow: 0 0 6px rgba(57,255,106,0.35); }
     [data-theme="dark"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,40,0,0.22) 3px); }
-    [data-theme="dark"] .boot-title, [data-theme="dark"] .boot-subtitle, [data-theme="dark"] .boot-name,
-    [data-theme="dark"] .boot-role, [data-theme="dark"] .boot-skip { color: var(--dark); }
-    [data-theme="dark"] .boot-bar-inner { background: var(--dark); box-shadow: 0 0 12px rgba(57,255,106,0.6); }
-    [data-theme="dark"] .boot-bar-wrap { border-color: rgba(57,255,106,0.6); }
     [data-theme="dark"] .exp-block, [data-theme="dark"] .edu-block, [data-theme="dark"] .cert-block,
     [data-theme="dark"] .project-card, [data-theme="dark"] .project-card:first-child { border-color: rgba(57,255,106,0.35); }
     [data-theme="dark"] .nav-btn:hover, [data-theme="dark"] .cv-download-btn:hover { box-shadow: 0 0 14px rgba(57,255,106,0.6); }
@@ -256,28 +224,12 @@
     [data-theme="dark"] #theme-toggle .i-sun { display: block; }
     [data-theme="dark"] #theme-toggle .i-moon { display: none; }
 
-    /* Touch devices: no decorative cursor */
-    @media (hover: none), (pointer: coarse) {
-      #cursor { display: none !important; }
-      body, a, button { cursor: auto; }
-    }
 </style>
 <link rel="stylesheet" href="navigation.css"/>
+<link rel="stylesheet" href="portfolio.css"/>
 <script src="navigation.js" defer></script>
 </head>
 <body>
-
-<div id="cursor"></div>
-
-<!-- BOOT -->
-<div id="boot-screen">
-  <p class="boot-name">HECTOR MALDONADO</p>
-  <p class="boot-role">Ingeniero Cloud y de Plataformas</p>
-  <p class="boot-title">Iniciando...</p>
-  <div class="boot-bar-wrap"><div class="boot-bar-inner" id="boot-bar"></div></div>
-  <p class="boot-subtitle" id="boot-msg">Arrancando...</p>
-  <p class="boot-skip">clic o tecla para saltar</p>
-</div>
 
 <!-- NAV -->
 <nav class="site-nav" aria-label="Navegación principal">
@@ -313,7 +265,11 @@
   <div id="hero-sticky">
 
     <!-- Three.js canvas (3D computer renders here) -->
-    <canvas id="hero-canvas"></canvas>
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-intro">
+      <h1>Hector Maldonado</h1>
+      <p>Ingeniero Cloud y de Plataformas de Datos</p>
+    </div>
 
 
     <div id="scroll-hint">▼ &nbsp; desliza &nbsp; ▼</div>
@@ -378,10 +334,10 @@
       </div>
 
       <div class="counters">
-        <div class="counter-item"><span class="counter-num" data-target="8" data-suffix="+">0</span><span class="counter-label">Años en TI</span></div>
-        <div class="counter-item"><span class="counter-num" data-target="30" data-suffix="+">0</span><span class="counter-label">Entornos entregados</span></div>
-        <div class="counter-item"><span class="counter-num" data-target="3" data-suffix="x">0</span><span class="counter-label">Entrega más rápida</span></div>
-        <div class="counter-item"><span class="counter-num" data-target="3" data-suffix="">0</span><span class="counter-label">Plataformas cloud</span></div>
+        <div class="counter-item"><span class="counter-num">8+</span><span class="counter-label">Años en TI</span></div>
+        <div class="counter-item"><span class="counter-num">30+</span><span class="counter-label">Entornos entregados</span></div>
+        <div class="counter-item"><span class="counter-num">3x</span><span class="counter-label">Entrega más rápida</span></div>
+        <div class="counter-item"><span class="counter-num">3</span><span class="counter-label">Plataformas cloud</span></div>
       </div>
     </div>
   </section>
@@ -493,45 +449,45 @@
       <div class="section-divider">- - - - - - - - - -</div>
       <div class="projects-grid">
 
-        <div class="project-card">
-          <div class="project-header" onclick="toggleProject(this)">
-            <div class="project-left"><span class="project-title">Pipeline GitOps empresarial</span><span class="project-year">2025</span><div class="project-tags"><span class="tag">ArgoCD</span><span class="tag">AWS EKS</span><span class="tag">Canary</span></div></div>
-            <span class="project-toggle">+</span>
-          </div>
+        <details class="project-card" name="projects">
+          <summary class="project-header">
+            <span class="project-left"><span class="project-title">Pipeline GitOps empresarial</span><span class="project-year">2025</span><span class="project-tags"><span class="tag">ArgoCD</span><span class="tag">AWS EKS</span><span class="tag">Canary</span></span></span>
+            <span class="project-toggle" aria-hidden="true">+</span>
+          </summary>
           <div class="project-body"><p class="project-desc">Diseñé pipelines de entrega GitOps de extremo a extremo para clientes empresariales con ArgoCD en AWS EKS. Estrategia Canary con rollback automático vía Prometheus en menos de 30 segundos.</p></div>
-        </div>
+        </details>
 
-        <div class="project-card">
-          <div class="project-header" onclick="toggleProject(this)">
-            <div class="project-left"><span class="project-title">Plataforma de datos en Azure</span><span class="project-year">2024</span><div class="project-tags"><span class="tag">Synapse</span><span class="tag">Databricks</span><span class="tag">Data Factory</span></div></div>
-            <span class="project-toggle">+</span>
-          </div>
+        <details class="project-card" name="projects">
+          <summary class="project-header">
+            <span class="project-left"><span class="project-title">Plataforma de datos en Azure</span><span class="project-year">2024</span><span class="project-tags"><span class="tag">Synapse</span><span class="tag">Databricks</span><span class="tag">Data Factory</span></span></span>
+            <span class="project-toggle" aria-hidden="true">+</span>
+          </summary>
           <div class="project-body"><p class="project-desc">Plataforma de datos de extremo a extremo en Azure con pipelines ELT (Forest Fire, Sales Transactions, Movie Rent Analysis) usando Azure Synapse Analytics, Databricks, Data Factory y Power BI. Modelos de datos en esquema estrella optimizados para reportes de BI.</p></div>
-        </div>
+        </details>
 
-        <div class="project-card">
-          <div class="project-header" onclick="toggleProject(this)">
-            <div class="project-left"><span class="project-title">Policy-as-Code con OPA</span><span class="project-year">2025</span><div class="project-tags"><span class="tag">OPA</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span></div></div>
-            <span class="project-toggle">+</span>
-          </div>
+        <details class="project-card" name="projects">
+          <summary class="project-header">
+            <span class="project-left"><span class="project-title">Policy-as-Code con OPA</span><span class="project-year">2025</span><span class="project-tags"><span class="tag">OPA</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span></span></span>
+            <span class="project-toggle" aria-hidden="true">+</span>
+          </summary>
           <div class="project-body"><p class="project-desc">Implementé Open Policy Agent en entornos Kubernetes multi-tenant — barreras automatizadas de seguridad, cumplimiento y costos, con IRSA y controles de registry.</p></div>
-        </div>
+        </details>
 
-        <div class="project-card">
-          <div class="project-header" onclick="toggleProject(this)">
-            <div class="project-left"><span class="project-title">Plataforma de Test-Drive en GreenLake</span><span class="project-year">2022–24</span><div class="project-tags"><span class="tag">HPE GreenLake</span><span class="tag">Airflow</span><span class="tag">Spark</span></div></div>
-            <span class="project-toggle">+</span>
-          </div>
+        <details class="project-card" name="projects">
+          <summary class="project-header">
+            <span class="project-left"><span class="project-title">Plataforma de Test-Drive en GreenLake</span><span class="project-year">2022–24</span><span class="project-tags"><span class="tag">HPE GreenLake</span><span class="tag">Airflow</span><span class="tag">Spark</span></span></span>
+            <span class="project-toggle" aria-hidden="true">+</span>
+          </summary>
           <div class="project-body"><p class="project-desc">Entregué ~30 entornos sandbox empresariales guiados en HPE GreenLake con rollback completo. Tracks: CI/CD, ingeniería de datos (Airflow + Spark), aplicaciones web y chat en tiempo real.</p></div>
-        </div>
+        </details>
 
-        <div class="project-card">
-          <div class="project-header" onclick="toggleProject(this)">
-            <div class="project-left"><span class="project-title">Portafolio de DataCamp</span><span class="project-year">2024–Actualidad</span><div class="project-tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Data Analysis</span></div></div>
-            <span class="project-toggle">+</span>
-          </div>
+        <details class="project-card" name="projects">
+          <summary class="project-header">
+            <span class="project-left"><span class="project-title">Portafolio de DataCamp</span><span class="project-year">2024–Actualidad</span><span class="project-tags"><span class="tag">Python</span><span class="tag">SQL</span><span class="tag">Data Analysis</span></span></span>
+            <span class="project-toggle" aria-hidden="true">+</span>
+          </summary>
           <div class="project-body"><p class="project-desc">Python: NYC School Test Scores · Netflix Movies · Nobel Prize Winners. SQL: International Debt · Student Mental Health · Motorcycle Part Sales. Portafolio en datacamp.com/portfolio/HectorMaldonado</p></div>
-        </div>
+        </details>
 
       </div>
     </div>
@@ -576,52 +532,10 @@
   </div>
 </footer>
 
-<script>
-// ═══════════════════════════════════════════
-// CURSOR
-// ═══════════════════════════════════════════
-const cursor = document.getElementById('cursor');
-document.addEventListener('mousemove', e => { cursor.style.left=e.clientX+'px'; cursor.style.top=e.clientY+'px'; });
-document.querySelectorAll('a,button,.project-header').forEach(el => {
-  el.addEventListener('mouseenter',()=>cursor.classList.add('hover'));
-  el.addEventListener('mouseleave',()=>cursor.classList.remove('hover'));
-});
-
-// ═══════════════════════════════════════════
-// BOOT
-// ═══════════════════════════════════════════
-const bootScreen=document.getElementById('boot-screen'),bootBar=document.getElementById('boot-bar'),bootMsg=document.getElementById('boot-msg');
-setTimeout(()=>{bootBar.style.width='40%';bootMsg.textContent='Cargando recursos...';},300);
-setTimeout(()=>{bootBar.style.width='80%';bootMsg.textContent='Casi listo...';},1000);
-setTimeout(()=>{bootBar.style.width='100%';bootMsg.textContent='Listo.';},1700);
-setTimeout(()=>{bootScreen.classList.add('hidden');},2500);
-// Skip boot animation: click/key, or immediately if the visitor prefers reduced motion
-['click','keydown','touchstart'].forEach(ev=>bootScreen.addEventListener(ev,()=>bootScreen.classList.add('hidden'),{once:true}));
-if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){bootScreen.classList.add('hidden');}
-
-</script>
-<script src="scene.js"></script>
-<script>
-
-// ═══════════════════════════════════════════
-
-
-// ═══════════════════════════════════════════
-// ACCORDION
-// ═══════════════════════════════════════════
-function toggleProject(header){const card=header.parentElement,isOpen=card.classList.contains('open');document.querySelectorAll('.project-card.open').forEach(c=>c.classList.remove('open'));if(!isOpen)card.classList.add('open');}
-
-// ═══════════════════════════════════════════
-// SCROLL REVEAL
-// ═══════════════════════════════════════════
-const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.07});
-document.querySelectorAll('.exp-block,.project-card,.edu-block,.cert-block').forEach(el=>obs.observe(el));
-
-// ═══════════════════════════════════════════
-// COUNTERS
-// ═══════════════════════════════════════════
-const cObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,target=parseInt(el.dataset.target),suffix=el.dataset.suffix||'';let cur=0;const step=Math.ceil(target/40);const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur+suffix;if(cur>=target)clearInterval(t);},40);cObs.unobserve(el);});},{threshold:0.5});
-document.querySelectorAll('.counter-num').forEach(c=>cObs.observe(c));
+<script type="module">
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    import('./scene.js').catch(error => console.warn('3D preview unavailable:', error));
+  }
 </script>
 <script>
 (function(){

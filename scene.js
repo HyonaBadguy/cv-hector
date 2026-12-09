@@ -1,4 +1,6 @@
-// Mac LC III 3D hero scene (Three.js 0.159, classic build).
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
+
+// Mac LC III 3D hero scene.
 // Text on the CRT screen is localized from <html lang>.
 const T = document.documentElement.lang === 'es'
   ? { hi: 'Hola,', name: 'Soy Hector Maldonado', scroll: '>> Desliza para empezar', role: '■ Cloud y Plataformas de Datos' }
@@ -172,19 +174,8 @@ const T = document.documentElement.lang === 'es'
     scrTex.needsUpdate = true;
   }
 
-  // Draw once fonts are ready, then animate
-  document.fonts.ready.then(() => {
-    drawCRTContent();
-    // Cursor blink
-    setInterval(() => { cursorOn = !cursorOn; }, 600);
-    // Scan beam animation — redraws canvas at ~30fps
-  function animateCRT() {
-      scanY = (scanY + 6) % (scrCanvas.height + 56);
-      drawCRTContent();
-      requestAnimationFrame(animateCRT);
-    }
-    animateCRT();
-  });
+  drawCRTContent();
+  document.fonts.ready.then(drawCRTContent);
 
   // Replace screenMesh material with the canvas texture
   const scrMat = new THREE.MeshStandardMaterial({ map: scrTex, roughness: 0.55 });
@@ -359,11 +350,15 @@ const T = document.documentElement.lang === 'es'
   const scrollHint    = document.getElementById('scroll-hint');
 
   let scrollProg = 0, mouseX = 0, mouseY = 0, lerpMX = 0, lerpMY = 0, time = 0;
+  let frame = null;
+  let lastFrame = null;
+  let lastTexture = -Infinity;
 
-  window.addEventListener('scroll', () => {
-    const heroH = heroContainer.offsetHeight - window.innerHeight;
+  function updateScroll() {
+    const heroH = Math.max(1, heroContainer.offsetHeight - window.innerHeight);
     scrollProg = Math.max(0, Math.min(1, window.scrollY / heroH));
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', updateScroll, { passive: true });
 
   document.addEventListener('mousemove', e => {
     mouseX = (e.clientX / window.innerWidth  - 0.5) * 2;
@@ -380,9 +375,16 @@ const T = document.documentElement.lang === 'es'
     return new THREE.Color(lerp(r1,r2,t)/255, lerp(g1,g2,t)/255, lerp(b1,b2,t)/255);
   }
 
-  function animate() {
-    requestAnimationFrame(animate);
-    time += 0.016;
+  function animate(now) {
+    frame = requestAnimationFrame(animate);
+    time += lastFrame === null ? 0 : Math.min(now - lastFrame, 50) / 1000;
+    lastFrame = now;
+    if (now - lastTexture >= 1000 / 30) {
+      scanY = (time * 360) % (scrCanvas.height + 56);
+      cursorOn = Math.floor(time / .6) % 2 === 0;
+      drawCRTContent();
+      lastTexture = now;
+    }
 
     const pA = Math.min(1, scrollProg / 0.45);
     const pB = Math.max(0, (scrollProg - 0.45) / 0.55);
@@ -419,12 +421,26 @@ const T = document.documentElement.lang === 'es'
 
     renderer.render(scene, camera);
   }
-  animate();
+  document.documentElement.classList.add('has-3d');
+  updateScroll();
+  frame = requestAnimationFrame(animate);
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      if (frame === null) frame = requestAnimationFrame(animate);
+    } else if (frame !== null) {
+      cancelAnimationFrame(frame);
+      frame = null;
+      lastFrame = null;
+    }
+  });
+  observer.observe(heroContainer);
 
   window.addEventListener('resize', () => {
     const w = window.innerWidth, h = window.innerHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    updateScroll();
   });
 })();

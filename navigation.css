@@ -58,7 +58,7 @@
   border-top: 1px dashed #74604e;
 }
 #content :is(section, #certifications) { scroll-margin-top: 5rem; }
-@media (max-width: 759px) {
+@media (max-width: 839px) {
   .nav-desktop { display: none; }
   .nav-mobile { display: block; }
 }
@@ -78,6 +78,6 @@
   background: #163520;
   color: #d4ffdd;
 }
-@media (max-width: 759px) {
+@media (max-width: 839px) {
   .site-nav > .nav-download { display: none; }
 }
