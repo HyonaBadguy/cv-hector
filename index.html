@@ -224,9 +224,9 @@
     [data-theme="dark"] #theme-toggle .i-moon { display: none; }
 
 </style>
-<link rel="stylesheet" href="navigation.css"/>
-<link rel="stylesheet" href="portfolio.css?v=2"/>
-<script src="navigation.js" defer></script>
+<link rel="stylesheet" href="navigation.css?v=3"/>
+<link rel="stylesheet" href="portfolio.css?v=3"/>
+<script src="navigation.js?v=3" defer></script>
 </head>
 <body>
 
@@ -243,26 +243,13 @@
 <!-- NAV -->
 <nav class="site-nav" aria-label="Main navigation">
   <a class="nav-home" href="#home" aria-label="Home">HM</a>
-  <div class="nav-desktop">
-    <a href="#about">Profile</a>
-    <a href="#experience">Experience</a>
-    <a href="#projects">Projects</a>
-    <a href="#education">Education</a>
-    <a href="#contact">Contact</a>
+  <div class="nav-sections">
+    <a href="#about" aria-label="Profile" title="Profile"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><span>Profile</span></a>
+    <a href="#experience" aria-label="Experience" title="Experience"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18m-11 0v2h4v-2"/></svg><span>Experience</span></a>
+    <a href="#projects" aria-label="Projects" title="Projects"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16"/></svg><span>Projects</span></a>
+    <a href="#education" aria-label="Education" title="Education"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c2 3 10 3 12 0v-5m4-2v7"/></svg><span>Education</span></a>
+    <a href="#contact" aria-label="Contact" title="Contact"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Contact</span></a>
   </div>
-  <details class="nav-mobile">
-    <summary>Menu</summary>
-    <div class="nav-panel">
-      <a href="#about">Profile</a>
-      <a href="#experience">Experience</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
-      <div class="nav-secondary">
-        <a href="#education">Education and certifications</a>
-        <a href="cv-hector-maldonado.pdf" download>Download CV</a>
-      </div>
-    </div>
-  </details>
   <a href="index.es.html" hreflang="es" lang="es" aria-label="Español">ES</a>
   <a class="nav-download" href="cv-hector-maldonado.pdf" download>Download CV</a>
   <button class="nav-btn" id="theme-toggle" aria-label="Toggle dark theme" title="Toggle dark theme" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM5.6 19.8l-1.4-1.4 2.8-2.8 1.4 1.4zM17 8.4l-1.4-1.4 2.8-2.8 1.4 1.4z"/></svg></button>
@@ -287,6 +274,9 @@
 
 <!-- CONTENT -->
 <div id="content">
+  <div class="quick-cv">
+    <a class="cv-download-btn" href="cv-hector-maldonado.pdf" download>Download CV</a>
+  </div>
 
   <!-- ABOUT -->
   <section id="about" tabindex="-1">
@@ -456,15 +446,34 @@
     <div class="content-section">
       <h2 class="section-title">Projects</h2>
       <div class="section-divider">- - - - - - - - - -</div>
+      <div class="featured-projects">
+        <article class="featured-project">
+          <h3>Enterprise GitOps Pipeline</h3>
+          <p class="featured-tools">ArgoCD · AWS EKS · Prometheus</p>
+          <dl>
+            <dt>Challenge</dt>
+            <dd>Release containerized services to enterprise Kubernetes environments with a controlled rollout.</dd>
+            <dt>My contribution</dt>
+            <dd>Designed delivery pipelines with ArgoCD on AWS EKS and used Prometheus metrics to drive canary rollout decisions.</dd>
+            <dt>Outcome</dt>
+            <dd><strong>Automatic rollback in under 30 seconds.</strong></dd>
+          </dl>
+        </article>
+        <article class="featured-project">
+          <h3>GreenLake Test-Drive Platform</h3>
+          <p class="featured-tools">HPE GreenLake · Airflow · Spark</p>
+          <dl>
+            <dt>Challenge</dt>
+            <dd>Give enterprise customers guided sandboxes to evaluate GreenLake.</dd>
+            <dt>My contribution</dt>
+            <dd>Helped design, provision and deliver CI/CD, data engineering and application sandboxes. Co-designed a five-step documentation QA workflow.</dd>
+            <dt>Outcome</dt>
+            <dd><strong>About 30 environments delivered. Delivery went from 3 months to 1–2 weeks after the documentation QA change.</strong></dd>
+          </dl>
+        </article>
+      </div>
+      <h3 class="more-projects">More projects</h3>
       <div class="projects-grid">
-
-        <details class="project-card" name="projects">
-          <summary class="project-header">
-            <span class="project-left"><span class="project-title">Enterprise GitOps Pipeline</span><span class="project-year">2025</span><span class="project-tags"><span class="tag">ArgoCD</span><span class="tag">AWS EKS</span><span class="tag">Canary</span></span></span>
-            <span class="project-toggle" aria-hidden="true">+</span>
-          </summary>
-          <div class="project-body"><p class="project-desc">Architected end-to-end GitOps delivery pipelines for enterprise clients using ArgoCD on AWS EKS. Canary strategy with Prometheus auto-rollback under 30 seconds.</p></div>
-        </details>
 
         <details class="project-card" name="projects">
           <summary class="project-header">
@@ -480,14 +489,6 @@
             <span class="project-toggle" aria-hidden="true">+</span>
           </summary>
           <div class="project-body"><p class="project-desc">Implemented Open Policy Agent across multi-tenant Kubernetes environments — automated security, compliance, and cost guardrails with IRSA enforcement and registry controls.</p></div>
-        </details>
-
-        <details class="project-card" name="projects">
-          <summary class="project-header">
-            <span class="project-left"><span class="project-title">GreenLake Test-Drive Platform</span><span class="project-year">2022–24</span><span class="project-tags"><span class="tag">HPE GreenLake</span><span class="tag">Airflow</span><span class="tag">Spark</span></span></span>
-            <span class="project-toggle" aria-hidden="true">+</span>
-          </summary>
-          <div class="project-body"><p class="project-desc">Delivered ~30 guided enterprise sandbox environments on HPE GreenLake with full rollback. Tracks covered: CI/CD, data engineering (Airflow + Spark), web apps, real-time chat.</p></div>
         </details>
 
         <details class="project-card" name="projects">
