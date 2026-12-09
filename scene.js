@@ -30,15 +30,17 @@ const T = document.documentElement.lang === 'es'
   camera.lookAt(0, 0.3, 0);
 
   // LIGHTS
-  const ambient = new THREE.AmbientLight(0xfff5e0, 0.62);
+  const ambient = new THREE.AmbientLight(0xf4f6ff, 0.68);
   scene.add(ambient);
-  const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8);
   sun.position.set(6, 8, 6);
   sun.castShadow = true;
-  sun.shadow.mapSize.width = 1024;
-  sun.shadow.mapSize.height = 1024;
+  sun.shadow.mapSize.width = 2048;
+  sun.shadow.mapSize.height = 2048;
+  sun.shadow.camera.left = -8; sun.shadow.camera.right = 8; sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
+  sun.shadow.radius = 4; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xffe0c0, 0.35);
+  const fill = new THREE.DirectionalLight(0xffeedd, 0.3);
   fill.position.set(-5, 3, 3);
   scene.add(fill);
   const rimLight = new THREE.DirectionalLight(0xffffff, 0.2);
@@ -46,8 +48,8 @@ const T = document.documentElement.lang === 'es'
   scene.add(rimLight);
 
   // MATERIALS
-  const platinum = new THREE.MeshStandardMaterial({ color: 0xDAD8D0, roughness: 0.85, metalness: 0.05 });
-  const platinumDark = new THREE.MeshStandardMaterial({ color: 0xC8C6BE, roughness: 0.88 });
+  const platinum = new THREE.MeshStandardMaterial({ color: 0xC9C6BC, roughness: 0.78, metalness: 0.04 });
+  const platinumDark = new THREE.MeshStandardMaterial({ color: 0xB4B1A8, roughness: 0.85 });
   const darkBezel = new THREE.MeshStandardMaterial({ color: 0x111008, roughness: 0.6 });
   // ── CANVAS TEXTURE — draws CRT text directly on the 3D screen ──
   const scrCanvas = document.createElement('canvas');
@@ -180,7 +182,7 @@ const T = document.documentElement.lang === 'es'
   // Replace screenMesh material with the canvas texture
   const scrMat = new THREE.MeshStandardMaterial({ map: scrTex, roughness: 0.55 });
   const darkSlot = new THREE.MeshStandardMaterial({ color: 0x888078, roughness: 0.95 });
-  const keyMat = new THREE.MeshStandardMaterial({ color: 0xD5D3CA, roughness: 0.95 });
+  const keyMat = new THREE.MeshStandardMaterial({ color: 0xC4C1B7, roughness: 0.9 });
   const stripeMat = new THREE.MeshStandardMaterial({ color: 0x555154, roughness: 0.75 });
 
   const group = new THREE.Group();
@@ -225,6 +227,27 @@ const T = document.documentElement.lang === 'es'
   const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 1.93), scrMat);
   screenMesh.position.set(0, MY, 0.565);
   group.add(screenMesh);
+
+  // Glass: diagonal soft highlight over the CRT (additive, never blocks the screen)
+  const glassCv = document.createElement('canvas'); glassCv.width = glassCv.height = 256;
+  const gx = glassCv.getContext('2d');
+  const gg = gx.createLinearGradient(0, 0, 256, 256);
+  gg.addColorStop(0.00, 'rgba(255,255,255,0.00)');
+  gg.addColorStop(0.28, 'rgba(255,255,255,0.16)');
+  gg.addColorStop(0.42, 'rgba(255,255,255,0.03)');
+  gg.addColorStop(1.00, 'rgba(255,255,255,0.00)');
+  gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
+  const glass = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.85, 1.93),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glassCv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  glass.position.set(0, MY, 0.575);
+  group.add(glass);
+
+  // Amber phosphor glow spilling from the screen onto the base, keyboard and desk
+  const glow = new THREE.PointLight(0xffa726, 0.6, 7, 1.6);
+  glow.position.set(0, MY - 0.3, 1.6);
+  group.add(glow);
   const ledMat = new THREE.MeshStandardMaterial({ color: 0x00CC44, emissive: new THREE.Color(0x00CC44), emissiveIntensity: 1.2 });
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), ledMat);
   led.position.set(-1.7, MY - 1.38, 0.58);           // power light, lower-left of bezel
@@ -289,7 +312,7 @@ const T = document.documentElement.lang === 'es'
   }
 
   // MOUSE (single button)
-  const mouseMat = new THREE.MeshStandardMaterial({ color: 0xD8D6CE, roughness: 0.88 });
+  const mouseMat = new THREE.MeshStandardMaterial({ color: 0xC9C6BC, roughness: 0.82 });
   const mX = kbX + 4.0;
   rbox(0.5, 0.14, 0.72, 0.07, mouseMat, mX, kbY + 0.07, kbZ);
   const mouseLine = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.01), darkSlot);
@@ -358,6 +381,7 @@ const T = document.documentElement.lang === 'es'
     group.position.y = -1.55 + Math.sin(time * 1.1) * lerp(0.06, 0.02, pA);
 
     ledMat.emissiveIntensity = 0.9 + Math.sin(time * 2.5) * 0.3;
+    glow.intensity = (0.55 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.05) * (1 - pA * 0.55);
 
     scene.background = lerpColor('#0A0800', '#F0C8A8', pA);
 
