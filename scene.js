@@ -237,6 +237,36 @@ const T = document.documentElement.lang === 'es'
   rbox(0.9, 0.1, 0.05, 0.04, platinumDark, -1.4, 0.04, 1.755);   // plain nameplate recess (no logo)
   for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.255, 0.8 + i * 0.22);
 
+  // STRAWBERRY BADGE — parody "logo" (original design) on the nameplate
+  const berryMat = new THREE.MeshStandardMaterial({ color: 0xD7263D, roughness: 0.45 });
+  const leafMat  = new THREE.MeshStandardMaterial({ color: 0x3FA34D, roughness: 0.6 });
+  const seedMat  = new THREE.MeshStandardMaterial({ color: 0xFFE08A, roughness: 0.5 });
+  const berry = new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0.0, -0.085), new THREE.Vector2(0.03, -0.07), new THREE.Vector2(0.06, -0.03),
+    new THREE.Vector2(0.078, 0.02), new THREE.Vector2(0.075, 0.06), new THREE.Vector2(0.05, 0.085),
+    new THREE.Vector2(0.0, 0.09)], 20), berryMat);
+  berry.scale.z = 0.4;
+  berry.position.set(-1.4, 0.035, 1.8);
+  berry.castShadow = true;
+  const badgeParts = [berry];
+  group.add(berry);
+  for (let i = -1; i <= 1; i++) {                       // leaves
+    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.022, 0.02), leafMat);
+    lf.position.set(-1.4 + i * 0.03, 0.125, 1.81);
+    lf.rotation.z = i * 0.6;
+    group.add(lf); badgeParts.push(lf);
+  }
+  [[-0.03, 0.05], [0.03, 0.05], [0, 0.02], [-0.04, -0.01], [0.04, -0.01], [-0.015, -0.04], [0.015, -0.04]].forEach(([dx, dy]) => {
+    const sd = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.014, 0.01), seedMat);
+    sd.position.set(-1.4 + dx, 0.035 + dy, 1.83);
+    group.add(sd); badgeParts.push(sd);
+  });
+  const badge = new THREE.Group();                       // scale the whole badge as one piece
+  badge.position.set(-1.4, 0.035, 1.8);
+  group.add(badge);
+  badgeParts.forEach(m => { group.remove(m); m.position.sub(badge.position); badge.add(m); });
+  badge.scale.setScalar(1.7);
+
   // EXTENDED KEYBOARD (main block + numeric keypad)
   const kbX = -0.35, kbY = -0.75, kbZ = 2.8;
   rbox(5.0, 0.22, 1.7, 0.08, platinum, kbX + 0.75, kbY, kbZ);
