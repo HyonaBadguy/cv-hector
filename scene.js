@@ -1,11 +1,11 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
-import { createCrtAudio } from './crt-audio.js';
+import { createCrtAudio } from './crt-audio.js?v=3';
 
 // Mac LC III 3D hero scene.
 // Text on the CRT screen is localized from <html lang>.
 const T = document.documentElement.lang === 'es'
-  ? { starting: 'Iniciando JB-Linux', ready: 'Sistema listo', scroll: 'Desliza para explorar', role: ['Ingeniero Cloud', 'y de Plataformas de Datos'] }
-  : { starting: 'Starting JB-Linux', ready: 'System ready', scroll: 'Scroll to explore', role: ['Cloud & Data', 'Platform Engineer'] };
+  ? { starting: 'Iniciando JB-Linux', ready: 'Sistema listo', scroll: 'Desliza para explorar', soundTap: 'Toca la pantalla para oír la intro', role: ['Ingeniero Cloud', 'y de Plataformas de Datos'] }
+  : { starting: 'Starting JB-Linux', ready: 'System ready', scroll: 'Scroll to explore', soundTap: 'Tap the screen to hear the intro', role: ['Cloud & Data', 'Platform Engineer'] };
 
 // ═══════════════════════════════════════════
 // THREE.JS — MAC LC3 3D COMPUTER
@@ -77,25 +77,15 @@ const T = document.documentElement.lang === 'es'
   const soundLabels = document.documentElement.lang === 'es'
     ? ['Activar sonido', 'Silenciar']
     : ['Enable sound', 'Mute'];
-  const audio = createCrtAudio([
-    [300, 66, 128, .22, .24, 'triangle'],
-    [620, 165, 290, .16, .13, 'sine'],
-    [1260, 165, 123, .07, .07, 'triangle'],
-    [1710, 188, 135, .08, .06, 'triangle'],
-    [2150, 152, 96, .10, .07, 'triangle'],
-    [2730, 294, 294, .16, .09, 'sine'],
-    ...Array.from(command, (_, index) => [
-      bootDuration + typingDelay + (index + 1) * charDelay,
-      620 + (index % 3) * 70, 135, .029, .105, 'triangle',
-    ]),
-    [bootDuration + revealAt - 190, 220, 82, .06, .13, 'triangle'],
-    [bootDuration + revealAt, 294, 330, .12, .075, 'sine'],
-    [bootDuration + revealAt + drawDuration - 130, 330, 440, .16, .065, 'sine'],
-  ]);
+  const soundPreferenceKey = 'honeoye-intro-sound';
+  let soundWanted = true;
+  try { soundWanted = localStorage.getItem(soundPreferenceKey) !== 'off'; } catch {}
+  const audio = createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount: command.length, revealAt, drawDuration });
   let introStart = null;
   let elapsed = playIntro ? 0 : Infinity;
 
   function endIntro() {
+    audio.stop();
     elapsed = Infinity;
     const returnFocus = document.activeElement === skip;
     skip.hidden = true;
@@ -106,24 +96,46 @@ const T = document.documentElement.lang === 'es'
     if (event.key === 'Escape' && !skip.hidden) endIntro();
   });
 
+  function updateSoundIcon(needsGesture = false) {
+    soundButton.setAttribute('aria-pressed', String(soundWanted));
+    soundButton.toggleAttribute('data-resume', needsGesture);
+    soundButton.title = needsGesture ? T.soundTap : soundLabels[Number(soundWanted)];
+  }
+
+  function replayIntro() {
+    if (scrollProg > .025) return;
+    introStart = null;
+    elapsed = 0;
+    skip.hidden = false;
+  }
+
   if (audio.supported) {
     soundButton.hidden = false;
+    updateSoundIcon();
     soundButton.addEventListener('click', async () => {
-      const enable = soundButton.getAttribute('aria-pressed') === 'false';
+      soundWanted = !soundWanted;
+      try { localStorage.setItem(soundPreferenceKey, soundWanted ? 'on' : 'off'); } catch {}
+      updateSoundIcon();
       soundButton.disabled = true;
       try {
-        const enabled = await audio.setEnabled(enable);
-        soundButton.setAttribute('aria-pressed', String(enabled));
-        soundButton.textContent = soundLabels[Number(enabled)];
-        if (enabled && scrollProg <= .025) {
-          introStart = null;
-          elapsed = 0;
-          skip.hidden = false;
-        }
+        const enabled = await audio.setEnabled(soundWanted);
+        updateSoundIcon(soundWanted && !enabled);
+        if (enabled) replayIntro();
       } catch (error) {
         console.warn('Intro audio unavailable:', error);
       } finally {
         soundButton.disabled = false;
+      }
+    });
+    canvas.addEventListener('click', async () => {
+      if (!soundWanted || !soundButton.hasAttribute('data-resume') || scrollProg > .025) return;
+      try {
+        const enabled = await audio.setEnabled(true);
+        if (!soundWanted) return;
+        updateSoundIcon(!enabled);
+        if (enabled) replayIntro();
+      } catch (error) {
+        console.warn('Intro audio unavailable:', error);
       }
     });
   }
@@ -313,7 +325,15 @@ const T = document.documentElement.lang === 'es'
         ctx.save();
         ctx.fillStyle = P.text;
         ctx.globalAlpha = .32 + .68 * (1 + Math.cos(scanClock * Math.PI * 2 / 1.45)) / 2;
-        ctx.fillText('> ' + T.scroll, 52, 632);
+        const labelX = 84;
+        ctx.fillText(T.scroll, labelX, 632);
+        const rightArrowX = labelX + ctx.measureText(T.scroll).width + 16;
+        for (const x of [52, rightArrowX]) {
+          ctx.fillRect(x + 7, 609, 5, 15);
+          ctx.fillRect(x + 2, 620, 15, 4);
+          ctx.fillRect(x + 5, 624, 9, 4);
+          ctx.fillRect(x + 7, 628, 5, 4);
+        }
         ctx.restore();
       }
     }
@@ -337,6 +357,11 @@ const T = document.documentElement.lang === 'es'
       ctx.shadowBlur = 16;
       ctx.fillRect((W - line) / 2, H / 2, line, 3);
       ctx.restore();
+    }
+    if (elapsed >= 1000 && soundButton.hasAttribute('data-resume')) {
+      ctx.fillStyle = P.text;
+      ctx.font = '23px "Share Tech Mono", monospace';
+      ctx.fillText(T.soundTap, 52, 674);
     }
     scrTex.needsUpdate = true;
   }
@@ -528,13 +553,14 @@ const T = document.documentElement.lang === 'es'
     time += lastFrame === null ? 0 : Math.min(now - lastFrame, 50) / 1000;
     lastFrame = now;
     if (Number.isFinite(elapsed)) {
-      introStart ??= now;
-      const previous = elapsed;
+      if (introStart === null) {
+        introStart = now;
+        if (scrollProg <= .025) audio.start();
+      }
       elapsed = now - introStart;
       if (scrollProg > .025) {
         endIntro();
       } else {
-        audio.playBetween(previous, elapsed);
         if (elapsed >= bootDuration + revealAt + drawDuration) endIntro();
       }
     }
@@ -591,6 +617,16 @@ const T = document.documentElement.lang === 'es'
   document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   updateScroll();
   frame = requestAnimationFrame(animate);
+  if (audio.supported && soundWanted && scrollProg <= .025) {
+    audio.setEnabled(true, { automatic: true }).then(enabled => {
+      if (!soundWanted || soundButton.disabled) return;
+      updateSoundIcon(!enabled);
+      if (enabled && Number.isFinite(elapsed)) replayIntro();
+    }).catch(error => {
+      if (soundWanted && !soundButton.disabled) updateSoundIcon(true);
+      console.warn('Intro audio unavailable:', error);
+    });
+  }
 
   const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
