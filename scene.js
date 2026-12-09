@@ -171,7 +171,7 @@ const T = document.documentElement.lang === 'es'
     // Cursor blink
     setInterval(() => { cursorOn = !cursorOn; }, 600);
     // Scan beam animation — redraws canvas at ~30fps
-    function animateCRT() {
+  function animateCRT() {
       scanY = (scanY + 6) % (scrCanvas.height + 56);
       drawCRTContent();
       requestAnimationFrame(animateCRT);
@@ -364,6 +364,9 @@ const T = document.documentElement.lang === 'es'
   });
 
   function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+  let bgEnd = '#F0C8A8';
+  function readBg(){ const v = getComputedStyle(document.documentElement).getPropertyValue('--peach').trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) bgEnd = v; }
+  readBg(); window.addEventListener('themechange', readBg);
   function lerpColor(c1, c2, t) {
     const h = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)];
     const [r1,g1,b1]=h(c1), [r2,g2,b2]=h(c2);
@@ -401,7 +404,7 @@ const T = document.documentElement.lang === 'es'
     ledMat.emissiveIntensity = 0.9 + Math.sin(time * 2.5) * 0.3;
     glow.intensity = (0.55 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.05) * (1 - pA * 0.55);
 
-    scene.background = lerpColor('#0A0800', '#F0C8A8', pA);
+    scene.background = lerpColor('#0A0800', bgEnd, pA);
 
     canvas.style.opacity     = Math.max(0, 1 - pB);
     scrollHint.style.opacity = Math.max(0, 1 - scrollProg * 6);

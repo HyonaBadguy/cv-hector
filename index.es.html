@@ -22,6 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=EB+Garamond:wght@500&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+  <script>try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
   <style>
     :root {
       --peach:   #F0C8A8;
@@ -251,7 +252,38 @@
     .menu-links a[hreflang] { margin-top: 1.5rem; font-size: clamp(0.8rem,2.2vw,1.05rem); border-bottom: none; opacity: 0.8; }
     .menu-links a[hreflang]::before { content: '⇄'; counter-increment: none; font-size: 1em; }
     :focus-visible { outline: 2px dashed var(--amber2); outline-offset: 3px; }
-  </style>
+  
+    /* DARK THEME: green phosphor terminal, high contrast */
+    [data-theme="dark"] {
+      --peach:   #010801;
+      --peach2:  #031503;
+      --dark:    #39ff6a;
+      --darker:  #b8ffc9;
+      --boot-bg: #000000;
+      --amber:   #b8ffc9;
+      --amber2:  #39ff6a;
+      --crt-bg:  #000a00;
+      color-scheme: dark;
+    }
+    [data-theme="dark"] body { text-shadow: 0 0 6px rgba(57,255,106,0.35); }
+    [data-theme="dark"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,40,0,0.22) 3px); }
+    [data-theme="dark"] .boot-title, [data-theme="dark"] .boot-subtitle, [data-theme="dark"] .boot-name,
+    [data-theme="dark"] .boot-role, [data-theme="dark"] .boot-skip, [data-theme="dark"] .menu-links a { color: var(--dark); }
+    [data-theme="dark"] .boot-bar-inner { background: var(--dark); box-shadow: 0 0 12px rgba(57,255,106,0.6); }
+    [data-theme="dark"] .boot-bar-wrap { border-color: rgba(57,255,106,0.6); }
+    [data-theme="dark"] .menu-links a { border-bottom-color: rgba(57,255,106,0.3); }
+    [data-theme="dark"] .exp-block, [data-theme="dark"] .edu-block, [data-theme="dark"] .cert-block,
+    [data-theme="dark"] .project-card, [data-theme="dark"] .project-card:first-child { border-color: rgba(57,255,106,0.35); }
+    [data-theme="dark"] body.past-hero nav:not(.menu-links) { box-shadow: 0 2px 0 rgba(57,255,106,0.4); }
+    [data-theme="dark"] .nav-btn:hover, [data-theme="dark"] .cv-download-btn:hover { box-shadow: 0 0 14px rgba(57,255,106,0.6); }
+    [data-theme="dark"] .nav-btn svg { fill: var(--peach); }
+    [data-theme="dark"] .exp-role, [data-theme="dark"] .edu-degree, [data-theme="dark"] .cert-name,
+    [data-theme="dark"] .project-title, [data-theme="dark"] .nav-btn, [data-theme="dark"] .cv-download-btn { text-shadow: none; }
+    [data-theme="dark"] ::selection { background: var(--dark); color: var(--peach); }
+    #theme-toggle .i-sun { display: none; }
+    [data-theme="dark"] #theme-toggle .i-sun { display: block; }
+    [data-theme="dark"] #theme-toggle .i-moon { display: none; }
+</style>
 </head>
 <body>
 
@@ -271,6 +303,7 @@
 <nav>
   <button class="nav-btn" id="menu-toggle" aria-label="Menú" aria-expanded="false">☰</button>
   <a class="nav-btn" href="index.html" hreflang="en" lang="en" title="English" aria-label="View in English" style="font-family:var(--pixel);font-size:0.7rem">EN</a>
+  <button class="nav-btn" id="theme-toggle" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM5.6 19.8l-1.4-1.4 2.8-2.8 1.4 1.4zM17 8.4l-1.4-1.4 2.8-2.8 1.4 1.4z"/></svg></button>
   <a class="nav-btn" href="mailto:queagusticidad@hotmail.com" title="Email">
     <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
   </a>
@@ -615,6 +648,22 @@ document.querySelectorAll('.exp-block,.project-card,.edu-block,.cert-block').for
 // ═══════════════════════════════════════════
 const cObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,target=parseInt(el.dataset.target),suffix=el.dataset.suffix||'';let cur=0;const step=Math.ceil(target/40);const t=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur+suffix;if(cur>=target)clearInterval(t);},40);cObs.unobserve(el);});},{threshold:0.5});
 document.querySelectorAll('.counter-num').forEach(c=>cObs.observe(c));
+</script>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme-toggle'),meta=document.querySelector('meta[name="theme-color"]');
+  function apply(dark){
+    if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+    if(meta)meta.setAttribute('content',dark?'#010801':'#F0C8A8');
+    if(btn){btn.setAttribute('aria-pressed',dark?'true':'false');}
+    window.dispatchEvent(new Event('themechange'));
+  }
+  apply(root.getAttribute('data-theme')==='dark');
+  if(btn)btn.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')!=='dark';apply(dark);
+    try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
+  });
+})();
 </script>
 </body>
 </html>
