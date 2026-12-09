@@ -257,38 +257,47 @@ const T = document.documentElement.lang === 'es'
   rbox(4.1, 0.5, 2.8, 0.1, platinum, 0, 0, 0.35);
   rbox(1.3, 0.14, 0.06, 0.05, platinumDark, 1.0, 0.04, 1.755);   // floppy bezel (right side)
   box(1.0, 0.04, 0.08, darkSlot, 1.0, 0.04, 1.76);                // floppy slot
-  rbox(0.9, 0.1, 0.05, 0.04, platinumDark, -1.4, 0.04, 1.755);   // plain nameplate recess (no logo)
   for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.255, 0.8 + i * 0.22);
 
-  // STRAWBERRY BADGE — parody "logo" (original design) on the nameplate
-  const berryMat = new THREE.MeshStandardMaterial({ color: 0xD7263D, roughness: 0.45 });
-  const leafMat  = new THREE.MeshStandardMaterial({ color: 0x3FA34D, roughness: 0.6 });
-  const seedMat  = new THREE.MeshStandardMaterial({ color: 0xFFE08A, roughness: 0.5 });
-  const berry = new THREE.Mesh(new THREE.LatheGeometry([
-    new THREE.Vector2(0.0, -0.085), new THREE.Vector2(0.03, -0.07), new THREE.Vector2(0.06, -0.03),
-    new THREE.Vector2(0.078, 0.02), new THREE.Vector2(0.075, 0.06), new THREE.Vector2(0.05, 0.085),
-    new THREE.Vector2(0.0, 0.09)], 20), berryMat);
-  berry.scale.z = 0.4;
-  berry.position.set(-1.4, 0.035, 1.8);
-  berry.castShadow = true;
-  const badgeParts = [berry];
-  group.add(berry);
-  for (let i = -1; i <= 1; i++) {                       // leaves
-    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.022, 0.02), leafMat);
-    lf.position.set(-1.4 + i * 0.03, 0.125, 1.81);
-    lf.rotation.z = i * 0.6;
-    group.add(lf); badgeParts.push(lf);
+  // FLAT LOGO DECAL — parody of the 80s/90s rainbow badge: rainbow-striped strawberry + serif wordmark
+  const logoCv = document.createElement('canvas'); logoCv.width = 1024; logoCv.height = 205;
+  const logoTex = new THREE.CanvasTexture(logoCv);
+  logoTex.anisotropy = 4;
+  function drawLogo() {
+    const c = logoCv.getContext('2d');
+    c.clearRect(0, 0, 1024, 205);
+    c.save();
+    c.translate(24, 22);                                   // strawberry occupies ~150 x 160
+    c.beginPath();                                         // berry body
+    c.moveTo(75, 40); c.bezierCurveTo(130, 30, 150, 70, 135, 105);
+    c.bezierCurveTo(125, 135, 95, 155, 75, 158);
+    c.bezierCurveTo(55, 155, 25, 135, 15, 105);
+    c.bezierCurveTo(0, 70, 20, 30, 75, 40);
+    c.moveTo(75, 44);                                      // leaves
+    c.quadraticCurveTo(48, 2, 22, 20); c.quadraticCurveTo(48, 32, 75, 44);
+    c.moveTo(75, 44);
+    c.quadraticCurveTo(102, 2, 128, 20); c.quadraticCurveTo(102, 32, 75, 44);
+    c.moveTo(75, 44); c.quadraticCurveTo(66, 14, 75, 0); c.quadraticCurveTo(84, 14, 75, 44);
+    c.clip();
+    ['#61BB46', '#FDB827', '#F5821F', '#E03A3E', '#963D97', '#009DDC'].forEach((col, i) => {
+      c.fillStyle = col; c.fillRect(-5, i * 27, 170, 28);  // six horizontal bands, top to bottom
+    });
+    c.restore();
+    c.fillStyle = '#4b4a47';                               // wordmark in a Garamond-style serif
+    c.font = '150px "EB Garamond", Garamond, "Times New Roman", serif';
+    c.textBaseline = 'alphabetic';
+    c.fillText('McDonald', 215, 148);
+    logoTex.needsUpdate = true;
   }
-  [[-0.03, 0.05], [0.03, 0.05], [0, 0.02], [-0.04, -0.01], [0.04, -0.01], [-0.015, -0.04], [0.015, -0.04]].forEach(([dx, dy]) => {
-    const sd = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.014, 0.01), seedMat);
-    sd.position.set(-1.4 + dx, 0.035 + dy, 1.83);
-    group.add(sd); badgeParts.push(sd);
-  });
-  const badge = new THREE.Group();                       // scale the whole badge as one piece
-  badge.position.set(-1.4, 0.035, 1.8);
-  group.add(badge);
-  badgeParts.forEach(m => { group.remove(m); m.position.sub(badge.position); badge.add(m); });
-  badge.scale.setScalar(1.7);
+  drawLogo();
+  if (document.fonts && document.fonts.load) document.fonts.load('150px "EB Garamond"').then(drawLogo);
+  const logo = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.45, 0.29),
+    new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.9, depthWrite: false })
+  );
+  logo.position.set(-1.2, 0.0, 1.792);
+  group.add(logo);
+
 
   // EXTENDED KEYBOARD (main block + numeric keypad)
   const kbX = -0.35, kbY = -0.75, kbZ = 2.8;
