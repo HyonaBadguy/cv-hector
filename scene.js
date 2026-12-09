@@ -216,33 +216,30 @@ const T = document.documentElement.lang === 'es'
     return m;
   }
 
-  // MONITOR
-  rbox(4.0, 3.0, 1.1, 0.22, platinum, 0, 1.5, 0);
-  rbox(4.0, 0.12, 1.1, 0.05, platinumDark, 0, 3.06, 0);
-  box(0.08, 2.6, 1.0, stripeMat, -2.04, 1.5, 0);
-  box(0.08, 2.6, 1.0, stripeMat,  2.04, 1.5, 0);
-  box(3.6, 2.6, 0.15, darkBezel, 0, 1.5, 0.48);
-  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.1), scrMat);
-  screenMesh.position.set(0, 1.5, 0.565);
+  // MONITOR — CRT with thick front bezel, tapering toward the back (per reference photos)
+  const MY = 1.85;                                   // monitor centre height
+  rbox(4.0, 3.2, 1.1, 0.24, platinum, 0, MY, 0);     // front shell
+  rbox(3.1, 2.55, 1.0, 0.35, platinum, 0, MY, -1.0);  // rear step 1
+  rbox(2.2, 1.85, 0.7, 0.3, platinumDark, 0, MY, -1.75); // rear step 2
+  rbox(3.2, 2.3, 0.15, 0.1, darkBezel, 0, MY, 0.48);  // dark bezel around the glass
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 1.93), scrMat);
+  screenMesh.position.set(0, MY, 0.565);
   group.add(screenMesh);
-  box(0.18, 0.18, 0.04, darkBezel, 1.5, 0.25, 0.49);
   const ledMat = new THREE.MeshStandardMaterial({ color: 0x00CC44, emissive: new THREE.Color(0x00CC44), emissiveIntensity: 1.2 });
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), ledMat);
-  led.position.set(-1.6, 0.25, 0.58);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), ledMat);
+  led.position.set(-1.7, MY - 1.38, 0.58);           // power light, lower-left of bezel
   group.add(led);
 
-  // BASE
-  rbox(4.5, 0.38, 2.8, 0.12, platinum, 0, 0, 0.35);
-  box(4.5, 0.38, 0.06, platinumDark, 0, 0, 1.72);
-  rbox(1.7, 0.17, 0.06, 0.05, platinumDark, 0.5, 0.08, 1.755);   // floppy bezel
-  box(1.4, 0.07, 0.08, darkSlot, 0.5, 0.08, 1.76);
-  for (let i = 0; i < 8; i++) box(0.035, 0.13, 0.06, darkSlot, 1.45 + i * 0.09, 0.0, 1.745);  // front vents
-  box(0.22, 0.12, 0.08, platinumDark, -1.5, 0.08, 1.76);
-  for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.195, 0.8 + i * 0.22);
+  // BASE (desktop "pizza box" — about as wide as the monitor)
+  rbox(4.1, 0.5, 2.8, 0.1, platinum, 0, 0, 0.35);
+  rbox(1.3, 0.14, 0.06, 0.05, platinumDark, 1.0, 0.04, 1.755);   // floppy bezel (right side)
+  box(1.0, 0.04, 0.08, darkSlot, 1.0, 0.04, 1.76);                // floppy slot
+  rbox(0.9, 0.1, 0.05, 0.04, platinumDark, -1.4, 0.04, 1.755);   // plain nameplate recess (no logo)
+  for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.255, 0.8 + i * 0.22);
 
-  // KEYBOARD
-  const kbX = 0.3, kbY = -0.6, kbZ = 2.8;
-  rbox(3.8, 0.22, 1.7, 0.08, platinum, kbX, kbY, kbZ);
+  // EXTENDED KEYBOARD (main block + numeric keypad)
+  const kbX = -0.35, kbY = -0.75, kbZ = 2.8;
+  rbox(5.0, 0.22, 1.7, 0.08, platinum, kbX + 0.75, kbY, kbZ);
   for (let row = 0; row < 4; row++) {
     const cols = row === 3 ? 10 : 13;
     for (let col = 0; col < cols; col++) {
@@ -253,27 +250,31 @@ const T = document.documentElement.lang === 'es'
       group.add(km);
       if (row === 3 && col === 5) break;
     }
+    for (let c = 0; c < 4; c++) {                    // numeric keypad
+      const kp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.18), keyMat);
+      kp.position.set(kbX + 2.45 + c * 0.27, kbY + 0.14, kbZ - 0.58 + row * 0.3);
+      kp.castShadow = true;
+      group.add(kp);
+    }
   }
 
-  // MOUSE
+  // MOUSE (single button)
   const mouseMat = new THREE.MeshStandardMaterial({ color: 0xD8D6CE, roughness: 0.88 });
-  const mouseBody = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.72), mouseMat);
-  mouseBody.position.set(kbX + 2.4, kbY + 0.07, kbZ);
-  mouseBody.castShadow = true;
-  group.add(mouseBody);
+  const mX = kbX + 4.0;
+  rbox(0.5, 0.14, 0.72, 0.07, mouseMat, mX, kbY + 0.07, kbZ);
   const mouseLine = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.01), darkSlot);
-  mouseLine.position.set(kbX + 2.4, kbY + 0.15, kbZ - 0.15);
+  mouseLine.position.set(mX, kbY + 0.15, kbZ - 0.15);
   group.add(mouseLine);
   const cableGeo = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3([
-      new THREE.Vector3(kbX + 2.4, kbY + 0.14, kbZ - 0.36),
-      new THREE.Vector3(kbX + 2.0, kbY + 0.3,  kbZ - 0.8),
-      new THREE.Vector3(1.5, 0.05, 1.5)
+      new THREE.Vector3(mX, kbY + 0.14, kbZ - 0.36),
+      new THREE.Vector3(mX - 0.4, kbY + 0.3,  kbZ - 0.9),
+      new THREE.Vector3(1.9, 0.0, 1.5)
     ]), 12, 0.02, 6, false
   );
   group.add(new THREE.Mesh(cableGeo, darkSlot));
 
-  group.position.set(0, -1.2, 0);
+  group.position.set(0, -1.55, 0);
 
   // GROUND
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.18 }));
@@ -317,14 +318,14 @@ const T = document.documentElement.lang === 'es'
 
     const p1 = Math.min(1, scrollProg / 0.4);   // fase 1: primeros 60% scroll
     const p2 = Math.max(0, (scrollProg - 0.) / 0.3); // fase 2: últimos 40%
-    camera.position.z = lerp(4.8, 11.5, p1);    // z no cambia
+    camera.position.z = lerp(4.4, 11.5, p1);    // z no cambia
     camera.position.y = lerp(0.3,  0.2, p1);
     camera.lookAt(0, lerp(0.3, 0.0, p1), 0);
     camera.fov = lerp(28, 42, p1);
     camera.updateProjectionMatrix();
     group.rotation.y = lerp(0, -0.48, p2) + lerpMX * 0.08; // tilt solo en fase 2
 
-    group.position.y = -1.2 + Math.sin(time * 1.1) * lerp(0.06, 0.02, pA);
+    group.position.y = -1.55 + Math.sin(time * 1.1) * lerp(0.06, 0.02, pA);
 
     ledMat.emissiveIntensity = 0.9 + Math.sin(time * 2.5) * 0.3;
 
