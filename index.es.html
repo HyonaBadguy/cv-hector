@@ -283,6 +283,45 @@
     #theme-toggle .i-sun { display: none; }
     [data-theme="dark"] #theme-toggle .i-sun { display: block; }
     [data-theme="dark"] #theme-toggle .i-moon { display: none; }
+
+    /* MENU UX: active marker, quick actions, clear close button, uniform language row */
+    #menu-toggle .i-close { display: none; }
+    #menu-toggle.open .i-burger { display: none; }
+    #menu-toggle.open .i-close { display: block; }
+    #menu-toggle svg { width: 22px; height: 22px; }
+    .menu-links a.active { color: var(--amber); }
+    .menu-links a.active::before { content: '>'; opacity: 1; font-weight: 700; }
+    nav.menu-links a[hreflang] { margin-top: 0; font-size: clamp(1rem,3vw,1.5rem); border-bottom: 1px dashed rgba(240,200,168,0.3); opacity: 1; }
+    nav.menu-links a[hreflang]::before { content: attr(hreflang); text-transform: uppercase; counter-increment: none; font-size: 0.55em; opacity: 0.5; min-width: 2.2em; }
+    [data-theme="dark"] nav.menu-links a[hreflang] { border-bottom-color: rgba(57,255,106,0.3); }
+    .menu-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; max-width: 520px; }
+    .menu-actions a, .menu-actions button { font-family: var(--pixel); font-size: 0.6rem; letter-spacing: 0.04em; color: var(--peach); background: transparent; border: 2px dashed rgba(240,200,168,0.55); padding: 0.85rem 1rem; min-height: 46px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; cursor: none; transition: background 0.15s, color 0.15s; }
+    .menu-actions a:hover, .menu-actions button:hover, .menu-actions a:focus-visible, .menu-actions button:focus-visible { background: var(--peach); color: var(--boot-bg); outline: none; }
+    .menu-actions svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+    [data-theme="dark"] .menu-actions a, [data-theme="dark"] .menu-actions button { color: var(--dark); border-color: rgba(57,255,106,0.6); }
+    [data-theme="dark"] .menu-actions a:hover, [data-theme="dark"] .menu-actions button:hover, [data-theme="dark"] .menu-actions a:focus-visible, [data-theme="dark"] .menu-actions button:focus-visible { background: var(--dark); color: #000; }
+    #menu-theme .i-sun { display: none; }
+    [data-theme="dark"] #menu-theme .i-sun { display: block; }
+    [data-theme="dark"] #menu-theme .i-moon { display: none; }
+    @media (max-width: 700px) {
+      nav:not(.menu-links) a[href^="mailto:"], nav:not(.menu-links) a[href*="github.com"] { display: none; }
+      .menu-actions a, .menu-actions button { flex: 1 1 100%; justify-content: flex-start; }
+    }
+
+    /* MENU: scrollable and compact on short screens */
+    #menu-overlay { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    @media (max-height: 760px) {
+      #menu-overlay { padding-top: 5rem; padding-bottom: 1.5rem; }
+      nav.menu-links a, nav.menu-links a[hreflang] { padding: 0.62rem 0; }
+      .menu-actions { margin-top: 1.1rem; gap: 0.45rem; }
+      .menu-actions a, .menu-actions button { min-height: 40px; padding: 0.55rem 0.9rem; }
+    }
+
+    /* Touch devices: no decorative cursor */
+    @media (hover: none), (pointer: coarse) {
+      #cursor { display: none !important; }
+      body, a, button, .menu-actions a, .menu-actions button { cursor: auto; }
+    }
 </style>
 </head>
 <body>
@@ -301,7 +340,7 @@
 
 <!-- NAV -->
 <nav>
-  <button class="nav-btn" id="menu-toggle" aria-label="Menú" aria-expanded="false">☰</button>
+  <button class="nav-btn" id="menu-toggle" data-label-open="Cerrar menú" data-label-closed="Menú" aria-label="Menú" aria-expanded="false"><svg class="i-burger" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v3H3zM3 10.5h18v3H3zM3 16h18v3H3z"/></svg><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 7L7 4.2l5 5 5-5L19.8 7l-5 5 5 5L17 19.8l-5-5-5 5L4.2 17l5-5z"/></svg></button>
   <a class="nav-btn" href="index.html" hreflang="en" lang="en" title="English" aria-label="View in English" style="font-family:var(--pixel);font-size:0.7rem">EN</a>
   <button class="nav-btn" id="theme-toggle" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM5.6 19.8l-1.4-1.4 2.8-2.8 1.4 1.4zM17 8.4l-1.4-1.4 2.8-2.8 1.4 1.4z"/></svg></button>
   <a class="nav-btn" href="mailto:queagusticidad@hotmail.com" title="Email">
@@ -325,11 +364,18 @@
     <a href="#contact"     onclick="closeMenu()">Contacto</a>
     <a href="index.html" hreflang="en" lang="en">English</a>
   </nav>
+  <div class="menu-actions">
+    <a href="cv-hector-maldonado.pdf" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9l3.5-3.5 1.4 1.4L12 15.8 6.1 9.9l1.4-1.4L11 12zM4 18h16v3H4z"/></svg>Descargar CV</a>
+    <a href="mailto:queagusticidad@hotmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm2 2v.5l8 5.5 8-5.5V7zm16 3.9l-8 5.5-8-5.5V17h16z"/></svg>Escríbeme</a>
+    <a href="https://github.com/HyonaBadguy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57v-2.235c-3.345.72-4.05-1.605-4.05-1.605-.54-1.395-1.335-1.77-1.335-1.77-1.095-.75.075-.735.075-.735 1.215.09 1.845 1.245 1.845 1.245 1.08 1.845 2.82 1.32 3.51 1.005.105-.78.42-1.32.765-1.62-2.67-.3-5.475-1.335-5.475-5.94 0-1.32.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23a11.5 11.5 0 016 0c2.28-1.545 3.285-1.23 3.285-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.62-2.805 5.625-5.49 5.925.435.375.81 1.095.81 2.22v3.285c0 .315.225.69.825.57A12.01 12.01 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>GitHub</a>
+    <button type="button" id="menu-theme" data-to-dark="Tema oscuro" data-to-light="Tema claro"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.8 2.8-1.4 1.4zM15.6 17l1.4-1.4 2.8 2.8-1.4 1.4zM5.6 19.8l-1.4-1.4 2.8-2.8 1.4 1.4zM17 8.4l-1.4-1.4 2.8-2.8 1.4 1.4z"/></svg><span class="lbl">Tema oscuro</span></button>
+  </div>
 </div>
 
 <!-- HERO -->
+<div id="home"></div>
 <div id="hero-container">
-  <div id="hero-sticky" id="home">
+  <div id="hero-sticky">
 
     <!-- Three.js canvas (3D computer renders here) -->
     <canvas id="hero-canvas"></canvas>
@@ -627,10 +673,15 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){bo
 // ═══════════════════════════════════════════
 const menuOverlay=document.getElementById('menu-overlay'),menuToggle=document.getElementById('menu-toggle');
 let menuOpen=false;
-menuToggle.addEventListener('click',()=>{menuOpen=!menuOpen;menuOverlay.classList.toggle('open',menuOpen);menuToggle.textContent=menuOpen?'✕':'☰';menuToggle.setAttribute('aria-expanded',menuOpen);});
+menuToggle.addEventListener('click',()=>{menuOpen=!menuOpen;menuOverlay.classList.toggle('open',menuOpen);menuToggle.classList.toggle('open',menuOpen);menuToggle.setAttribute('aria-label',menuToggle.dataset[menuOpen?'labelOpen':'labelClosed']);menuToggle.setAttribute('aria-expanded',menuOpen);if(menuOpen&&window.__menuActive)window.__menuActive();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen)closeMenu();});
 {const hc=document.getElementById('hero-container');const onS=()=>document.body.classList.toggle('past-hero',window.scrollY>hc.offsetHeight-window.innerHeight*0.6);window.addEventListener('scroll',onS,{passive:true});onS();}
-function closeMenu(){menuOpen=false;menuOverlay.classList.remove('open');menuToggle.textContent='☰';}
+function closeMenu(){menuOpen=false;menuOverlay.classList.remove('open');menuToggle.classList.remove('open');menuToggle.setAttribute('aria-label',menuToggle.dataset.labelClosed);menuToggle.setAttribute('aria-expanded','false');}
+// Menu: mark current section
+{const ids=['home','about','experience','education','certifications','projects','contact'];const links=[...document.querySelectorAll('.menu-links a[href^="#"]')];let tk=0;
+const upd=()=>{tk=0;let cur='home';const y=window.innerHeight*0.35;ids.forEach(id=>{const el=id==='home'?document.getElementById('hero-container'):document.getElementById(id);if(el&&id!=='home'&&el.getBoundingClientRect().top<=y)cur=id;});links.forEach(a=>{const on=a.getAttribute('href')==='#'+cur;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});};
+window.addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(upd);},{passive:true});upd();window.__menuActive=upd;}
+
 
 // ═══════════════════════════════════════════
 // ACCORDION
@@ -656,9 +707,11 @@ document.querySelectorAll('.counter-num').forEach(c=>cObs.observe(c));
     if(dark)root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
     if(meta)meta.setAttribute('content',dark?'#010801':'#F0C8A8');
     if(btn){btn.setAttribute('aria-pressed',dark?'true':'false');}
+    var mt=document.getElementById('menu-theme');if(mt){var l=mt.querySelector('.lbl');if(l)l.textContent=dark?mt.dataset.toLight:mt.dataset.toDark;}
     window.dispatchEvent(new Event('themechange'));
   }
   apply(root.getAttribute('data-theme')==='dark');
+  var mtb=document.getElementById('menu-theme');if(mtb)mtb.addEventListener('click',function(){btn.click();});
   if(btn)btn.addEventListener('click',function(){
     var dark=root.getAttribute('data-theme')!=='dark';apply(dark);
     try{localStorage.setItem('theme',dark?'dark':'light');}catch(e){}
