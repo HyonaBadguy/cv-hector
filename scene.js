@@ -257,7 +257,7 @@ const T = document.documentElement.lang === 'es'
   rbox(4.1, 0.5, 2.8, 0.1, platinum, 0, 0, 0.35);
   rbox(1.3, 0.14, 0.06, 0.05, platinumDark, 1.0, 0.04, 1.755);   // floppy bezel (right side)
   box(1.0, 0.04, 0.08, darkSlot, 1.0, 0.04, 1.76);                // floppy slot
-  for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.255, 0.8 + i * 0.22);
+  for (let i = 0; i < 5; i++) box(1.6, 0.02, 0.07, darkSlot, -1.15, 0.255, 0.75 + i * 0.2);
 
   // FLAT LOGO DECAL — parody of the 80s/90s rainbow badge: rainbow-striped strawberry + serif wordmark
   const logoCv = document.createElement('canvas'); logoCv.width = 1024; logoCv.height = 205;
@@ -299,40 +299,42 @@ const T = document.documentElement.lang === 'es'
   group.add(logo);
 
 
-  // EXTENDED KEYBOARD (main block + numeric keypad)
-  const kbX = -0.35, kbY = -0.75, kbZ = 2.8;
-  rbox(5.0, 0.22, 1.7, 0.08, platinum, kbX + 0.75, kbY, kbZ);
-  for (let row = 0; row < 4; row++) {
-    const cols = row === 3 ? 10 : 13;
-    for (let col = 0; col < cols; col++) {
-      const kw = row === 3 && col === 5 ? 1.8 : 0.22;
-      const km = new THREE.Mesh(new THREE.BoxGeometry(kw, 0.06, 0.18), keyMat);
-      km.position.set(kbX - 1.3 + col * 0.27 + (row === 3 ? 0.15 : 0), kbY + 0.14, kbZ - 0.58 + row * 0.3);
-      km.castShadow = true;
-      group.add(km);
-      if (row === 3 && col === 5) break;
-    }
-    for (let c = 0; c < 4; c++) {                    // numeric keypad
-      const kp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.18), keyMat);
-      kp.position.set(kbX + 2.45 + c * 0.27, kbY + 0.14, kbZ - 0.58 + row * 0.3);
-      kp.castShadow = true;
-      group.add(kp);
-    }
-  }
+  // DESK LEVEL: keyboard and mouse rest on the same surface as the base (base bottom = -0.25)
+  const DESK = -0.25;
 
-  // MOUSE (single button)
+  // EXTENDED KEYBOARD — keys laid out on a grid that fits the body exactly
+  const KB_W = 5.0, KB_D = 1.7, KB_H = 0.22;
+  const kbX = 0.4, kbZ = 3.55, kbY = DESK + KB_H / 2;       // body centre
+  rbox(KB_W, KB_H, KB_D, 0.08, platinum, kbX, kbY, kbZ);
+  const left = kbX - KB_W / 2 + 0.125;                      // inner left edge (margin 0.125)
+  const keyTopY = kbY + KB_H / 2 + 0.03;
+  const rowZ = r => kbZ - 0.54 + r * 0.27;                  // 5 rows, evenly spaced, centred in the depth
+  function key(w, x, z, mat) {
+    const km = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.21), mat || keyMat);
+    km.position.set(x, keyTopY, z);
+    km.castShadow = true;
+    group.add(km);
+  }
+  const mainX = i => left + 0.125 + i * 0.25;               // 14 columns, 0.25 pitch, 0.2 key
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 14; i++) key(0.2, mainX(i), rowZ(r));
+  for (let i = 0; i < 3; i++) { key(0.2, mainX(i), rowZ(4)); key(0.2, mainX(11 + i), rowZ(4)); }
+  key(1.95, (mainX(3) + mainX(10)) / 2, rowZ(4));           // space bar
+  const padX = j => left + 3.5 + 0.25 + 0.125 + j * 0.25;   // numeric keypad: 4 columns after a 0.25 gap
+  for (let r = 0; r < 5; r++) for (let j = 0; j < 4; j++) key(0.2, padX(j), rowZ(r));
+
+  // MOUSE (single button) — on the desk, just right of the keypad
   const mouseMat = new THREE.MeshStandardMaterial({ color: 0xC9C6BC, roughness: 0.82 });
-  const mX = kbX + 4.0;
-  rbox(0.5, 0.14, 0.72, 0.07, mouseMat, mX, kbY + 0.07, kbZ);
+  const mX = kbX + KB_W / 2 + 0.55, mY = DESK + 0.07;
+  rbox(0.5, 0.14, 0.72, 0.07, mouseMat, mX, mY, kbZ);
   const mouseLine = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.01), darkSlot);
-  mouseLine.position.set(mX, kbY + 0.15, kbZ - 0.15);
+  mouseLine.position.set(mX, mY + 0.075, kbZ - 0.15);
   group.add(mouseLine);
   const cableGeo = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3([
-      new THREE.Vector3(mX, kbY + 0.14, kbZ - 0.36),
-      new THREE.Vector3(mX - 0.4, kbY + 0.3,  kbZ - 0.9),
-      new THREE.Vector3(1.9, 0.0, 1.5)
-    ]), 12, 0.02, 6, false
+      new THREE.Vector3(mX, mY, kbZ - 0.36),
+      new THREE.Vector3(mX - 0.2, DESK + 0.03, kbZ - 0.9),
+      new THREE.Vector3(2.0, DESK + 0.03, 1.6)
+    ]), 16, 0.02, 6, false
   );
   group.add(new THREE.Mesh(cableGeo, darkSlot));
 
@@ -341,7 +343,7 @@ const T = document.documentElement.lang === 'es'
   // GROUND
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.18 }));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -2.5;
+  ground.position.y = -1.55 + DESK;   // desk = bottom of the base
   ground.receiveShadow = true;
   scene.add(ground);
 
