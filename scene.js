@@ -286,7 +286,7 @@ const T = document.documentElement.lang === 'es'
     c.fillStyle = '#4b4a47';                               // wordmark in a Garamond-style serif
     c.font = '150px "EB Garamond", Garamond, "Times New Roman", serif';
     c.textBaseline = 'alphabetic';
-    c.fillText('McDonald', 215, 148);
+    c.fillText('Honeoye', 215, 148);
     logoTex.needsUpdate = true;
   }
   drawLogo();
