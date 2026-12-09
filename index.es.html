@@ -198,6 +198,55 @@
     ::-webkit-scrollbar-thumb { background: var(--dark); }
 
     @media (max-width: 620px) { .content-section { padding: 3rem 1.2rem; } .crt-right { display: none; } }
+
+    /* ═══ READABILITY / UX PASS ═══
+       Pixel font stays for titles, labels and buttons; body copy uses Share Tech Mono at a comfortable size. */
+    .about-text, .exp-bullets li, .project-desc { font-family: var(--mono); font-size: clamp(1rem,1.3vw,1.1rem); line-height: 1.75; letter-spacing: 0.01em; }
+    .about-text { max-width: 68ch; }
+    .exp-bullets { gap: 1.1rem; }
+    .exp-bullets li { padding-left: 1.7rem; }
+    .exp-bullets li::before { font-family: var(--pixel); font-size: 0.5rem; top: 0.6rem; opacity: 0.6; }
+    .exp-meta, .edu-meta { font-family: var(--mono); font-size: 0.92rem; line-height: 1.6; letter-spacing: 0.02em; opacity: 0.88; }
+    .edu-desc, .cert-detail { font-family: var(--mono); font-size: 0.95rem; line-height: 1.7; opacity: 0.88; }
+    .exp-role, .edu-degree, .cert-name, .project-title { font-size: clamp(0.62rem,1.4vw,0.85rem); line-height: 1.5; padding: 0.4rem 0.8rem; }
+    .tag, .project-tags .tag { font-family: var(--mono); font-size: 0.82rem; padding: 0.18rem 0.55rem; }
+    .tags { gap: 0.4rem; }
+    .lang-item { font-family: var(--mono); font-size: 1rem; }
+    .lang-level { font-size: 0.85rem; opacity: 0.8; }
+    .counter-label { font-family: var(--mono); font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.03em; }
+    .project-year { font-family: var(--mono); font-size: 0.9rem; opacity: 0.85; }
+    .contact-link { font-size: 0.62rem; padding: 0.85rem 1.2rem; }
+    .cv-download-btn { font-size: clamp(0.62rem,1.3vw,0.78rem); }
+    .footer-inner p { font-family: var(--mono); font-size: 0.85rem; opacity: 0.75; letter-spacing: 0.03em; }
+    .section-divider { opacity: 0.5; }
+    section[id], h2[id] { scroll-margin-top: 5.5rem; }
+
+    /* Fixed nav gets a backing bar on small screens once past the hero, so it never overlaps headings */
+    @media (max-width: 900px) {
+      nav:not(.menu-links) { left: 0; right: 0; top: 0; padding: 0.7rem 1rem; transition: background 0.25s; }
+      body.past-hero nav:not(.menu-links) { background: var(--peach); box-shadow: 0 2px 0 rgba(58,53,48,0.25); }
+    }
+
+    /* BOOT screen: centred, with identity line, segmented bar and a skip hint */
+    #boot-screen { align-items: center; text-align: center; padding: 2rem; }
+    .boot-name { font-family: var(--pixel); font-size: clamp(0.62rem,1.6vw,0.9rem); color: var(--peach); margin-bottom: 0.7rem; letter-spacing: 0.05em; }
+    .boot-role { font-family: var(--mono); font-size: clamp(0.9rem,1.6vw,1.05rem); color: var(--peach); opacity: 0.75; margin-bottom: 2.4rem; letter-spacing: 0.06em; }
+    .boot-title { margin-bottom: 1rem; }
+    .boot-bar-wrap { width: min(520px,80vw); border: 2px solid rgba(240,200,168,0.6); padding: 4px; margin-bottom: 1rem; }
+    .boot-bar-inner { height: 22px; -webkit-mask-image: repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 18px); mask-image: repeating-linear-gradient(90deg,#000 0 14px,transparent 14px 18px); }
+    .boot-subtitle { font-size: clamp(0.55rem,1.2vw,0.7rem); opacity: 0.8; min-height: 1.2em; }
+    .boot-skip { position: absolute; bottom: 2rem; left: 0; right: 0; font-family: var(--mono); font-size: 0.85rem; color: var(--peach); opacity: 0.5; letter-spacing: 0.08em; }
+
+    /* MENU: smaller type, numbered, clear spacing, keyboard focus */
+    #menu-overlay { padding: 6rem clamp(1.5rem,6vw,4rem) 3rem; }
+    nav.menu-links { position: static; top: auto; left: auto; z-index: auto; gap: 0; counter-reset: m; max-width: 520px; }
+    .menu-links > div { display: none; }
+    .menu-links a { font-size: clamp(1rem,3vw,1.5rem); padding: 1rem 0; border-bottom: 1px dashed rgba(240,200,168,0.3); display: flex; align-items: baseline; gap: 1.2rem; }
+    .menu-links a::before { counter-increment: m; content: counter(m, decimal-leading-zero); font-size: 0.55em; opacity: 0.5; min-width: 2.2em; }
+    .menu-links a:hover, .menu-links a:focus-visible { opacity: 1; color: var(--amber); transform: translateX(8px); outline: none; }
+    .menu-links a[hreflang] { margin-top: 1.5rem; font-size: clamp(0.8rem,2.2vw,1.05rem); border-bottom: none; opacity: 0.8; }
+    .menu-links a[hreflang]::before { content: '⇄'; counter-increment: none; font-size: 1em; }
+    :focus-visible { outline: 2px dashed var(--amber2); outline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -206,14 +255,17 @@
 
 <!-- BOOT -->
 <div id="boot-screen">
+  <p class="boot-name">HECTOR MALDONADO</p>
+  <p class="boot-role">Ingeniero Cloud y de Plataformas</p>
   <p class="boot-title">Iniciando...</p>
   <div class="boot-bar-wrap"><div class="boot-bar-inner" id="boot-bar"></div></div>
   <p class="boot-subtitle" id="boot-msg">Arrancando...</p>
+  <p class="boot-skip">clic o tecla para saltar</p>
 </div>
 
 <!-- NAV -->
 <nav>
-  <button class="nav-btn" id="menu-toggle" aria-label="Menu">☰</button>
+  <button class="nav-btn" id="menu-toggle" aria-label="Menú" aria-expanded="false">☰</button>
   <a class="nav-btn" href="index.html" hreflang="en" lang="en" title="English" aria-label="View in English" style="font-family:var(--pixel);font-size:0.7rem">EN</a>
   <a class="nav-btn" href="mailto:queagusticidad@hotmail.com" title="Email">
     <svg viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
@@ -538,7 +590,9 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){bo
 // ═══════════════════════════════════════════
 const menuOverlay=document.getElementById('menu-overlay'),menuToggle=document.getElementById('menu-toggle');
 let menuOpen=false;
-menuToggle.addEventListener('click',()=>{menuOpen=!menuOpen;menuOverlay.classList.toggle('open',menuOpen);menuToggle.textContent=menuOpen?'✕':'☰';});
+menuToggle.addEventListener('click',()=>{menuOpen=!menuOpen;menuOverlay.classList.toggle('open',menuOpen);menuToggle.textContent=menuOpen?'✕':'☰';menuToggle.setAttribute('aria-expanded',menuOpen);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen)closeMenu();});
+{const hc=document.getElementById('hero-container');const onS=()=>document.body.classList.toggle('past-hero',window.scrollY>hc.offsetHeight-window.innerHeight*0.6);window.addEventListener('scroll',onS,{passive:true});onS();}
 function closeMenu(){menuOpen=false;menuOverlay.classList.remove('open');menuToggle.textContent='☰';}
 
 // ═══════════════════════════════════════════
