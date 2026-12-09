@@ -59,7 +59,7 @@
 .featured-project dt { margin-top: .9rem; font-weight: bold; }
 .featured-project dd { margin-top: .2rem; }
 .more-projects { margin: 2.5rem 0 1rem; }
-@media (max-width: 839px) {
+@media (max-width: 929px) {
   .quick-cv {
     display: grid;
     justify-content: center;
@@ -73,28 +73,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #scroll-hint, .project-toggle { animation: none; transition: none; }
-}
-.crt-controls {
-  position: absolute;
-  z-index: 3;
-  right: 1rem;
-  top: 5rem;
-  display: flex;
-  gap: .5rem;
-}
-@media (max-width: 377px) {
-  .crt-controls { top: 7rem; }
-}
-.crt-controls button {
-  min-height: 44px;
-  padding: .45rem .75rem;
-  border: 1px solid #74604e;
-  background: #14120e;
-  color: #f0c8a8;
-  font: 1rem var(--mono);
-  cursor: pointer;
-}
-.crt-controls button[aria-pressed="true"] {
-  background: #f0c8a8;
-  color: #14120e;
 }
