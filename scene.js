@@ -30,9 +30,9 @@ const T = document.documentElement.lang === 'es'
   camera.lookAt(0, 0.3, 0);
 
   // LIGHTS
-  const ambient = new THREE.AmbientLight(0xfff5e0, 0.9);
+  const ambient = new THREE.AmbientLight(0xfff5e0, 0.62);
   scene.add(ambient);
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.15);
   sun.position.set(6, 8, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 1024;
@@ -195,9 +195,30 @@ const T = document.documentElement.lang === 'es'
     return m;
   }
 
+  // Rounded, bevelled box (cross-section rounded in XY, extruded along Z)
+  function rbox(w, h, d, r, mat, x, y, z) {
+    const b = Math.min(0.035, w / 8, h / 8, d / 8);
+    const iw = w - 2 * b, ih = h - 2 * b;
+    const rr = Math.max(0.001, Math.min(r, iw / 2 - 0.001, ih / 2 - 0.001));
+    const sh = new THREE.Shape();
+    sh.moveTo(-iw / 2 + rr, -ih / 2);
+    sh.lineTo(iw / 2 - rr, -ih / 2);   sh.quadraticCurveTo(iw / 2, -ih / 2, iw / 2, -ih / 2 + rr);
+    sh.lineTo(iw / 2, ih / 2 - rr);    sh.quadraticCurveTo(iw / 2, ih / 2, iw / 2 - rr, ih / 2);
+    sh.lineTo(-iw / 2 + rr, ih / 2);   sh.quadraticCurveTo(-iw / 2, ih / 2, -iw / 2, ih / 2 - rr);
+    sh.lineTo(-iw / 2, -ih / 2 + rr);  sh.quadraticCurveTo(-iw / 2, -ih / 2, -iw / 2 + rr, -ih / 2);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 8 });
+    g.translate(0, 0, -(d - 2 * b) / 2);
+    const m = new THREE.Mesh(g, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    group.add(m);
+    return m;
+  }
+
   // MONITOR
-  box(4.0, 3.0, 1.1, platinum, 0, 1.5, 0);
-  box(4.0, 0.12, 1.1, platinumDark, 0, 3.06, 0);
+  rbox(4.0, 3.0, 1.1, 0.22, platinum, 0, 1.5, 0);
+  rbox(4.0, 0.12, 1.1, 0.05, platinumDark, 0, 3.06, 0);
   box(0.08, 2.6, 1.0, stripeMat, -2.04, 1.5, 0);
   box(0.08, 2.6, 1.0, stripeMat,  2.04, 1.5, 0);
   box(3.6, 2.6, 0.15, darkBezel, 0, 1.5, 0.48);
@@ -211,15 +232,17 @@ const T = document.documentElement.lang === 'es'
   group.add(led);
 
   // BASE
-  box(4.5, 0.38, 2.8, platinum, 0, 0, 0.35);
+  rbox(4.5, 0.38, 2.8, 0.12, platinum, 0, 0, 0.35);
   box(4.5, 0.38, 0.06, platinumDark, 0, 0, 1.72);
+  rbox(1.7, 0.17, 0.06, 0.05, platinumDark, 0.5, 0.08, 1.755);   // floppy bezel
   box(1.4, 0.07, 0.08, darkSlot, 0.5, 0.08, 1.76);
+  for (let i = 0; i < 8; i++) box(0.035, 0.13, 0.06, darkSlot, 1.45 + i * 0.09, 0.0, 1.745);  // front vents
   box(0.22, 0.12, 0.08, platinumDark, -1.5, 0.08, 1.76);
   for (let i = 0; i < 5; i++) box(1.8, 0.02, 0.08, darkSlot, -1.2, 0.195, 0.8 + i * 0.22);
 
   // KEYBOARD
   const kbX = 0.3, kbY = -0.6, kbZ = 2.8;
-  box(3.8, 0.22, 1.7, platinum, kbX, kbY, kbZ);
+  rbox(3.8, 0.22, 1.7, 0.08, platinum, kbX, kbY, kbZ);
   for (let row = 0; row < 4; row++) {
     const cols = row === 3 ? 10 : 13;
     for (let col = 0; col < cols; col++) {
