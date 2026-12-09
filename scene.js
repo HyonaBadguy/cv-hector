@@ -382,9 +382,16 @@ const T = document.documentElement.lang === 'es'
 
     const p1 = Math.min(1, scrollProg / 0.4);   // fase 1: primeros 60% scroll
     const p2 = Math.max(0, (scrollProg - 0.) / 0.3); // fase 2: últimos 40%
-    camera.position.z = lerp(4.4, 11.5, p1);    // z no cambia
+    // Aspect-aware framing: on tall (phone/tablet) screens pull the camera back so the CRT
+    // fills the width at the start and the whole Mac (keyboard + mouse) fits at the end.
+    const asp = camera.aspect;
+    const zStart = Math.max(4.4, 3.0 / (2 * Math.tan(THREE.MathUtils.degToRad(14)) * asp));
+    const zEnd   = Math.max(11.5, 8.0 / (2 * Math.tan(THREE.MathUtils.degToRad(21)) * asp));
+    const portrait = Math.max(0, Math.min(1, (1.3 - asp) / 0.5));   // 0 on desktop → 1 on phones
+    camera.position.z = lerp(zStart, zEnd, p1);
     camera.position.y = lerp(0.3,  0.2, p1);
-    camera.lookAt(0, lerp(0.3, 0.0, p1), 0);
+    camera.position.x = lerp(0, -0.5 * portrait, p1);              // the rotated keyboard swings left: re-centre
+    camera.lookAt(camera.position.x, lerp(0.3, 0.0, p1), 0);
     camera.fov = lerp(28, 42, p1);
     camera.updateProjectionMatrix();
     group.rotation.y = lerp(0, -0.48, p2) + lerpMX * 0.08; // tilt solo en fase 2
