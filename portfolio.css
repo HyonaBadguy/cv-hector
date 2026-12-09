@@ -39,8 +39,36 @@
 .project-header::-webkit-details-marker { display: none; }
 .project-card[open] .project-toggle { transform: rotate(45deg); opacity: 1; }
 .project-body { padding-bottom: 1.5rem; }
+.quick-cv { display: none; }
+.featured-projects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.featured-project {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid currentColor;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.featured-project h3, .more-projects {
+  font: clamp(.75rem, 1.4vw, .9rem)/1.6 var(--pixel);
+}
+.featured-tools { margin-top: .5rem; opacity: .8; }
+.featured-project dt { margin-top: .9rem; font-weight: bold; }
+.featured-project dd { margin-top: .2rem; }
+.more-projects { margin: 2.5rem 0 1rem; }
+@media (max-width: 839px) {
+  .quick-cv {
+    display: grid;
+    justify-content: center;
+    padding: 2rem 1.2rem 0;
+  }
+  .has-3d .quick-cv { padding-top: 8vh; }
+}
 @media (max-width: 620px) {
   .has-3d #content { margin-top: -32vh; }
+  .featured-projects { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .crt-boot:not([hidden]) { display: none; }
