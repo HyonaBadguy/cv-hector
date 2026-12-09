@@ -422,6 +422,7 @@ const T = document.documentElement.lang === 'es'
     renderer.render(scene, camera);
   }
   document.documentElement.classList.add('has-3d');
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   updateScroll();
   frame = requestAnimationFrame(animate);
 

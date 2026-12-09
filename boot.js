@@ -1,10 +1,11 @@
 (() => {
   const boot = document.querySelector('.crt-boot');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (motion.matches || location.hash) return;
+  const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  if (motion.matches || (location.hash && !reloaded)) return;
 
   try {
-    if (sessionStorage.getItem('crt-boot-seen')) return;
+    if (!reloaded && sessionStorage.getItem('crt-boot-seen')) return;
     sessionStorage.setItem('crt-boot-seen', '1');
   } catch {
     // The intro also works when browser storage is unavailable.
@@ -16,9 +17,11 @@
 
   function finish() {
     const restoreFocus = document.activeElement === skip;
+    const section = document.getElementById(location.hash.slice(1));
     boot.hidden = true;
     listeners.abort();
-    if (restoreFocus) document.getElementById('home')?.focus({ preventScroll: true });
+    section?.scrollIntoView({ behavior: 'instant' });
+    if (restoreFocus) (section || document.getElementById('home'))?.focus({ preventScroll: true });
   }
 
   boot.addEventListener('animationend', event => {
