@@ -398,6 +398,7 @@ const T = document.documentElement.lang === 'es'
 
     canvas.style.opacity     = Math.max(0, 1 - pB);
     scrollHint.style.opacity = Math.max(0, 1 - scrollProg * 6);
+    scrollHint.style.visibility = scrollProg > 0.12 ? 'hidden' : 'visible';   // the CSS pulse animation overrides opacity, so hide it explicitly
 
     renderer.render(scene, camera);
   }
