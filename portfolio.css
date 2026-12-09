@@ -48,39 +48,66 @@
 }
 .crt-boot:not([hidden]) {
   --phosphor: #ffbc58;
+  --boot-time: 3.2s;
   position: fixed;
   inset: 0;
   z-index: 10000;
   isolation: isolate;
   overflow: hidden;
-  animation: crt-reveal 2.4s linear both;
+  animation: crt-reveal var(--boot-time) linear both;
 }
 [data-theme="dark"] .crt-boot { --phosphor: #87ffa2; }
+.crt-boot-startup {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  color: var(--phosphor);
+  background: radial-gradient(ellipse at center, #171510, #050503 72%);
+  text-align: center;
+  font: 1rem/1.5 var(--mono);
+  letter-spacing: .08em;
+}
+.crt-boot-track {
+  width: min(24rem, 76vw);
+  height: 1.25rem;
+  border: 1px solid currentColor;
+  padding: 3px;
+}
+.crt-boot-fill {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(to right, currentColor 0 6.5%, transparent 6.5% calc(100% / 12));
+  box-shadow: 0 0 .65rem #ffbc5826;
+  animation: crt-progress var(--boot-time) steps(12, end) both;
+}
 .crt-boot::before, .crt-boot::after {
   content: "";
   position: absolute;
+  z-index: 1;
   inset-inline: 0;
   height: calc(50% + 1px);
   background: #050503;
   pointer-events: none;
-  animation: crt-shutter 2.4s cubic-bezier(.25,.05,.22,1) both;
+  animation: crt-shutter var(--boot-time) cubic-bezier(.25,.05,.22,1) both;
 }
 .crt-boot::before { top: 0; --shutter-travel: -101%; }
 .crt-boot::after { bottom: 0; --shutter-travel: 101%; }
 .crt-boot-beam {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 50%;
   left: 50%;
   width: 100%;
   height: 2px;
   background: var(--phosphor);
   box-shadow: 0 0 1.2rem .2rem var(--phosphor);
-  animation: crt-beam 2.4s ease-out both;
+  animation: crt-beam var(--boot-time) ease-out both;
 }
 .crt-boot-skip {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   right: 1rem;
   bottom: max(1rem, env(safe-area-inset-bottom));
   min-height: 44px;
@@ -92,16 +119,20 @@
   cursor: pointer;
 }
 @keyframes crt-shutter {
-  0%, 43% { transform: translateY(0); }
-  78%, 100% { transform: translateY(var(--shutter-travel)); }
+  0%, 32% { transform: translateY(0); }
+  53%, 100% { transform: translateY(var(--shutter-travel)); }
 }
 @keyframes crt-beam {
-  0%, 21% { transform: translate(-50%, -50%) scaleX(.01); opacity: 0; }
-  34% { transform: translate(-50%, -50%) scaleX(.45); opacity: .75; }
-  43% { transform: translate(-50%, -50%) scaleX(1); opacity: .9; }
-  64%, 100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0; }
+  0%, 16% { transform: translate(-50%, -50%) scaleX(.01); opacity: 0; }
+  25% { transform: translate(-50%, -50%) scaleX(.45); opacity: .75; }
+  32% { transform: translate(-50%, -50%) scaleX(1); opacity: .9; }
+  43%, 100% { transform: translate(-50%, -50%) scaleX(1); opacity: 0; }
+}
+@keyframes crt-progress {
+  0%, 42% { clip-path: inset(0 100% 0 0); }
+  82%, 100% { clip-path: inset(0); }
 }
 @keyframes crt-reveal {
-  0%, 82% { opacity: 1; }
+  0%, 89% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
 }
