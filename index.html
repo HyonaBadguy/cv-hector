@@ -225,20 +225,10 @@
 
 </style>
 <link rel="stylesheet" href="navigation.css?v=3"/>
-<link rel="stylesheet" href="portfolio.css?v=3"/>
+<link rel="stylesheet" href="portfolio.css?v=7"/>
 <script src="navigation.js?v=3" defer></script>
 </head>
 <body>
-
-<div class="crt-boot" hidden>
-  <span class="crt-boot-beam" aria-hidden="true"></span>
-  <div class="crt-boot-startup" aria-hidden="true">
-    <p>Starting JB-Linux</p>
-    <div class="crt-boot-track"><span class="crt-boot-fill"></span></div>
-  </div>
-  <button class="crt-boot-skip" type="button">Skip intro</button>
-</div>
-<script src="boot.js?v=2"></script>
 
 <!-- NAV -->
 <nav class="site-nav" aria-label="Main navigation">
@@ -262,6 +252,10 @@
 
     <!-- Three.js canvas (3D computer renders here) -->
     <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="crt-controls">
+      <button id="crt-sound" type="button" aria-label="Intro sound" aria-pressed="false" hidden>Enable sound</button>
+      <button id="crt-skip" type="button" hidden>Skip intro</button>
+    </div>
     <div class="hero-intro">
       <h1>Hector Maldonado</h1>
       <p>Cloud &amp; Data Platform Engineer</p>
@@ -544,7 +538,7 @@
 
 <script type="module">
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    import('./scene.js').catch(error => console.warn('3D preview unavailable:', error));
+    import('./scene.js?v=10').catch(error => console.warn('3D preview unavailable:', error));
   }
 </script>
 <script>
