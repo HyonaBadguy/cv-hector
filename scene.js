@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
-import { createCrtAudio } from './crt-audio.js?v=3';
+import { createCrtAudio } from './crt-audio.js?v=4';
 
 // Mac LC III 3D hero scene.
 // Text on the CRT screen is localized from <html lang>.
@@ -148,10 +148,61 @@ const T = document.documentElement.lang === 'es'
   const avatarCtx = avatar.getContext('2d');
   const original = new Image();
   const sleeve = new Image();
-  let portraitReady = false;
+  let portraitVariants;
+
+  function clearPortraitBackground(image) {
+    // Flood from the frame edges so dark details enclosed by the portrait survive.
+    const { data, width, height } = image;
+    const queue = new Int32Array(width * height);
+    let size = 0;
+    function visit(pixel) {
+      const i = pixel * 4;
+      if (!data[i + 3] || Math.max(data[i], data[i + 1], data[i + 2]) > 24) return;
+      data[i + 3] = 0;
+      queue[size++] = pixel;
+    }
+
+    for (let x = 0; x < width; x++) {
+      visit(x);
+      visit((height - 1) * width + x);
+    }
+    for (let y = 1; y < height - 1; y++) {
+      visit(y * width);
+      visit(y * width + width - 1);
+    }
+    for (let head = 0; head < size; head++) {
+      const pixel = queue[head];
+      const x = pixel % width;
+      if (x > 0) visit(pixel - 1);
+      if (x < width - 1) visit(pixel + 1);
+      if (pixel >= width) visit(pixel - width);
+      if (pixel < width * (height - 1)) visit(pixel + width);
+    }
+  }
+
+  function makePhosphorPortrait(image, phosphor, mix) {
+    const { width, height, data } = image;
+    const output = document.createElement('canvas');
+    output.width = width;
+    output.height = height;
+    const target = output.getContext('2d');
+    const tinted = target.createImageData(width, height);
+    tinted.data.set(data);
+
+    for (let i = 0; i < data.length; i += 4) {
+      if (!data[i + 3]) continue;
+      const light = Math.min(1, (data[i] * .25 + data[i + 1] * .58 + data[i + 2] * .17) / 224);
+      for (let channel = 0; channel < 3; channel++) {
+        tinted.data[i + channel] = data[i + channel] * (1 - mix) + phosphor[channel] * light * mix;
+      }
+    }
+    target.putImageData(tinted, 0, 0);
+    return output;
+  }
 
   function composePortrait() {
     if (!original.naturalWidth) return;
+    avatarCtx.clearRect(0, 0, avatar.width, avatar.height);
     avatarCtx.drawImage(original, 0, 0, 320, 320);
     if (sleeve.naturalWidth) {
       // Paint just the revised sleeve over the source. The face stays from the original.
@@ -168,17 +219,12 @@ const T = document.documentElement.lang === 'es'
       avatarCtx.drawImage(sleeve, 80, 650, 274, 229);
       avatarCtx.restore();
     }
-    avatarCtx.save();
-    avatarCtx.globalCompositeOperation = 'destination-in';
-    const edge = avatarCtx.createLinearGradient(0, 0, 320, 0);
-    edge.addColorStop(0, 'transparent');
-    edge.addColorStop(.08, 'black');
-    edge.addColorStop(.92, 'black');
-    edge.addColorStop(1, 'transparent');
-    avatarCtx.fillStyle = edge;
-    avatarCtx.fillRect(0, 0, 320, 320);
-    avatarCtx.restore();
-    portraitReady = true;
+    const image = avatarCtx.getImageData(0, 0, avatar.width, avatar.height);
+    clearPortraitBackground(image);
+    portraitVariants = {
+      amber: makePhosphorPortrait(image, [255, 184, 72], .22),
+      green: makePhosphorPortrait(image, [93, 255, 137], .82),
+    };
   }
   original.onload = sleeve.onload = composePortrait;
   original.src = new URL('./crt-avatar-reference.jpg', import.meta.url).href;
@@ -283,14 +329,15 @@ const T = document.documentElement.lang === 'es'
       for (let i = 0; i < completed; i++) ctx.fillRect(286 + i * 38, 448, 31, 22);
       ctx.textAlign = 'left';
     } else {
-      if (portraitReady && outputVisible) {
+      if (portraitVariants && outputVisible) {
         ctx.save();
         const drawn = Math.min(480, Math.floor((terminalElapsed - revealAt) / drawDuration * 120) * 4);
         ctx.beginPath();
         ctx.rect(523, 170, 480, drawn);
         ctx.clip();
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(avatar, 523, 170, 480, 480);
+        const portrait = P === PAL.dark ? portraitVariants.green : portraitVariants.amber;
+        ctx.drawImage(portrait, 523, 170, 480, 480);
         ctx.restore();
         if (drawn > 0 && drawn < 480) {
           ctx.fillStyle = P.beam1;
