@@ -33,11 +33,9 @@
   clip-path: inset(50%);
 }
 .has-3d #content {
-  background: linear-gradient(to bottom, transparent, var(--peach) 4rem);
+  background: linear-gradient(to bottom, transparent, var(--peach) 14%);
   margin-top: -30vh;
 }
-#about .section-title { padding-inline: 0; }
-
 @media (hover: hover) and (pointer: fine) {
   #content :is(.about-text > p, .exp-bullets > li, .edu-desc, .project-desc, .featured-project dd):hover::after {
     content: "";
