@@ -122,8 +122,19 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
     const enter = sec(bootDuration + revealAt - 145);
     noise(enter, .08, .77, 880, .8);
     tone(enter, 184, .08, .19, { end: 79 });
-    for (let i = 0; i < 5; i++) noise(sec(bootDuration + revealAt + 80 + i * 110), .045, .10, 730, 1.7);
-    tone(sec(bootDuration + revealAt + drawDuration - 120), 440, .19, .065, { type: 'sine' });
+    // Loading the portrait sounds like a disk head reading several short tracks.
+    const portraitAt = fraction => sec(bootDuration + revealAt + drawDuration * fraction);
+    tone(portraitAt(0), 102, drawDuration / 1000 * .93, .104, {
+      end: 110, attack: .05, body: .65,
+    });
+    const reads = [.04, .085, .14, .245, .29, .38, .49, .535, .64, .735, .79, .88];
+    for (const [index, fraction] of reads.entries()) {
+      const at = portraitAt(fraction);
+      const emphasis = index % 3 === 0 ? 1 : .68;
+      noise(at, .054, .37 * emphasis, 610 + (index % 4) * 135, 1.25);
+      tone(at, 176 + (index % 3) * 28, .057, .095 * emphasis, { end: 76 });
+    }
+    noise(portraitAt(.94), .053, .29, 560, 1.45);
   }
 
   document.addEventListener('visibilitychange', () => {

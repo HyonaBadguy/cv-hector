@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#F0C8A8"/><defs><clipPath id="s"><path d="M16 29C8 24 6 16 8 12c2-3 5-3 8-2 3-1 6-1 8 2 2 4 0 12-8 17z"/></clipPath></defs><g clip-path="url(#s)"><rect y="9" width="32" height="3.6" fill="#61BB46"/><rect y="12.6" width="32" height="3.6" fill="#FDB827"/><rect y="16.2" width="32" height="3.6" fill="#F5821F"/><rect y="19.8" width="32" height="3.6" fill="#E03A3E"/><rect y="23.4" width="32" height="3.6" fill="#963D97"/><rect y="27" width="32" height="3" fill="#009DDC"/></g><path d="M16 10c-3-5-6-4-7-3 3 0 5 1 7 3zm0 0c3-5 6-4 7-3-3 0-5 1-7 3z" fill="#3A8F2E"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <clipPath id="berry">
+      <path d="M16 9.6C10.8 7 4.6 7.7 2.6 12.6.4 18 5.2 25.3 10.1 29c2.4 1.8 4.2 2.3 5.9 2.3s3.5-.5 5.9-2.3c4.9-3.7 9.7-11 7.5-16.4C27.4 7.7 21.2 7 16 9.6Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#berry)">
+    <path fill="#FDB827" d="M0 7h32v6H0z"/>
+    <path fill="#F5821F" d="M0 13h32v4H0z"/>
+    <path fill="#E03A3E" d="M0 17h32v6H0z"/>
+    <path fill="#963D97" d="M0 23h32v4H0z"/>
+    <path fill="#009DDC" d="M0 27h32v5H0z"/>
+  </g>
+  <path d="M16 9.6C10.8 7 4.6 7.7 2.6 12.6.4 18 5.2 25.3 10.1 29c2.4 1.8 4.2 2.3 5.9 2.3s3.5-.5 5.9-2.3c4.9-3.7 9.7-11 7.5-16.4C27.4 7.7 21.2 7 16 9.6Z" fill="none" stroke="#762c46" stroke-width=".9"/>
+  <path d="M16 8C16 4.7 14.5 2.8 12.7 1.8" fill="none" stroke="#296839" stroke-width="2" stroke-linecap="round"/>
+  <path d="M16.2 7.3c-3.4-2.5-6.6-2.9-9.6-1.4 1.3 1.4 3 2.4 5.2 2.9-1.8.5-2.8 1.4-3.7 2.9 2.5.4 4.9-.1 6.3-1.2.4 1.4 1.3 2.4 2.6 3.1.7-1.1 1-2.3.9-3.6 1.6 1.1 3.7 1.4 5.8.7-.8-1.2-2.1-2-3.9-2.5 2.3-.6 3.9-1.7 4.7-3.5-3.1-.2-5.8.7-8.3 2.6Z" fill="#61bb46" stroke="#296839" stroke-width=".7" stroke-linejoin="round"/>
+  <g fill="#fff3bd" stroke="#743149" stroke-width=".55" stroke-linejoin="round">
+    <path d="M6.4 13.4c-1.6-.3-2 1.6-.7 2.8 1.4-.9 1.8-2.3.7-2.8Z"/>
+    <path d="M11.7 14.2c-1.5-.1-1.8 1.9-.4 3 1.3-1 1.6-2.7.4-3Z"/>
+    <path d="M20.5 14c-1.5.3-1.2 2 .2 3 1.3-1.1 1.1-3-.2-3Z"/>
+    <path d="M25.5 13.1c-1.4.3-1 2.1.5 3 1.1-1.2.8-3-.5-3Z"/>
+    <path d="M7.7 18.6c-1.5.1-1.6 2.1 0 3.2 1.3-1.1 1.3-3.1 0-3.2Z"/>
+    <path d="M16 17.4c-1.6 0-1.6 2.1 0 3.4 1.5-1.3 1.5-3.4 0-3.4Z"/>
+    <path d="M24.1 18.5c-1.5.1-1.5 2.2 0 3.2 1.4-1.2 1.3-3.2 0-3.2Z"/>
+    <path d="M11.7 22.5c-1.5 0-1.5 2 .1 3.1 1.3-1.1 1.3-3.1-.1-3.1Z"/>
+    <path d="M20.5 22.5c-1.5 0-1.6 2 0 3.1 1.5-1.2 1.3-3.1 0-3.1Z"/>
+    <path d="M16 26.1c-1.5 0-1.5 1.9 0 3 1.4-1.2 1.3-3 0-3Z"/>
+  </g>
+</svg>

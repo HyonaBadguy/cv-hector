@@ -33,8 +33,27 @@
   clip-path: inset(50%);
 }
 .has-3d #content {
-  background: linear-gradient(to bottom, transparent, var(--peach) 14%);
+  background: linear-gradient(to bottom, transparent, var(--peach) 4rem);
   margin-top: -30vh;
+}
+#about .section-title { padding-inline: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  #content :is(.about-text > p, .exp-bullets > li, .edu-desc, .project-desc, .featured-project dd):hover::after {
+    content: "";
+    display: inline-block;
+    position: absolute;
+    width: 1ch;
+    height: 1.08em;
+    margin-inline-start: .18em;
+    transform: translateY(.32em);
+    background: currentColor;
+    pointer-events: none;
+    animation: cv-caret 1.05s step-end infinite;
+  }
+}
+@keyframes cv-caret {
+  50% { opacity: 0; }
 }
 .project-header { cursor: pointer; list-style: none; }
 .project-header::-webkit-details-marker { display: none; }
@@ -73,4 +92,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #scroll-hint, .project-toggle { animation: none; transition: none; }
+  #content :is(.about-text > p, .exp-bullets > li, .edu-desc, .project-desc, .featured-project dd):hover::after {
+    animation: none;
+  }
 }
