@@ -33,7 +33,8 @@
   clip-path: inset(50%);
 }
 .has-3d #content {
-  background: linear-gradient(to bottom, transparent, var(--peach) 14%);
+  /* Degradado atado al viewport: el perfil queda sobre durazno sólido, no sobre el canvas */
+  background: linear-gradient(to bottom, transparent 0, var(--peach) 24vh);
   margin-top: -30vh;
 }
 @media (hover: hover) and (pointer: fine) {
