@@ -1,5 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
-import { createCrtAudio } from './crt-audio.js?v=4';
+import { createCrtAudio } from './crt-audio.js?v=5';
+import { createDegauss, createFloppy, createKeyboard, createNetwork, createSilhouette, createVignette, curveScreen } from './crt-effects.js?v=2';
+import { loadModel } from './crt-model.js?v=1';
+import { createTerminal } from './crt-terminal.js?v=2';
 
 // Mac LC III 3D hero scene.
 // Text on the CRT screen is localized from <html lang>.
@@ -140,9 +143,24 @@ const T = document.documentElement.lang === 'es'
     });
   }
 
+  const terminal = createTerminal({
+    language: document.documentElement.lang,
+    host: document.getElementById('hero-sticky'),
+    isReady: () => scrollProg <= .025 && !Number.isFinite(elapsed),
+    onKey: enter => audio.key(enter),
+  });
+  const vignette = createVignette(scrCanvas.width, scrCanvas.height);
   let cursorOn = true;
   let scanClock = 0;
   let scanY = 0;
+  let networkAge = 0;
+  let textureDelta = 0;
+  const drawNetwork = createNetwork({ x: 505, y: 165, width: 505, height: 490 });
+  const networkCanvas = document.createElement('canvas');
+  networkCanvas.width = scrCanvas.width; networkCanvas.height = scrCanvas.height;
+  const networkCtx = networkCanvas.getContext('2d');
+  let silhouette;
+  const degauss = createDegauss(scrCanvas);
   const avatar = document.createElement('canvas');
   avatar.width = avatar.height = 320;
   const avatarCtx = avatar.getContext('2d');
@@ -221,6 +239,7 @@ const T = document.documentElement.lang === 'es'
     }
     const image = avatarCtx.getImageData(0, 0, avatar.width, avatar.height);
     clearPortraitBackground(image);
+    silhouette = createSilhouette(image);
     portraitVariants = {
       amber: makePhosphorPortrait(image, [255, 184, 72], .22),
       green: makePhosphorPortrait(image, [93, 255, 137], .82),
@@ -296,6 +315,8 @@ const T = document.documentElement.lang === 'es'
     const P = pal();
     const terminalElapsed = elapsed - bootDuration;
     const outputVisible = terminalElapsed >= revealAt;
+    const settled = !Number.isFinite(elapsed);
+    const inTerminal = settled && terminal.active;
 
     ctx.fillStyle = '#050503';
     ctx.fillRect(0, 0, W, H);
@@ -329,7 +350,17 @@ const T = document.documentElement.lang === 'es'
       for (let i = 0; i < completed; i++) ctx.fillRect(286 + i * 38, 448, 31, 22);
       ctx.textAlign = 'left';
     } else {
-      if (portraitVariants && outputVisible) {
+      // The network starts once the portrait has finished drawing.
+      networkAge = Number.isFinite(elapsed) ? 0 : networkAge + textureDelta;
+      if (silhouette && networkAge > 0 && !inTerminal) {
+        networkCtx.clearRect(0, 0, W, H);
+        drawNetwork(networkCtx, P.text, networkAge, scanClock);
+        networkCtx.globalCompositeOperation = 'destination-out';
+        networkCtx.drawImage(silhouette, 523, 170, 480, 480);
+        networkCtx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(networkCanvas, 0, 0);
+      }
+      if (portraitVariants && outputVisible && !inTerminal) {
         ctx.save();
         const drawn = Math.min(480, Math.floor((terminalElapsed - revealAt) / drawDuration * 120) * 4);
         ctx.beginPath();
@@ -355,12 +386,13 @@ const T = document.documentElement.lang === 'es'
       ctx.fillStyle = P.dim;
       ctx.fillText('[ OK ] ' + T.ready, 175, 147);
 
+      if (inTerminal) terminal.draw(ctx, P, scanClock, cursorOn);
       const typed = Math.max(0, Math.floor((terminalElapsed - typingDelay) / charDelay));
       const prompt = 'hector@honeoye:~$ ' + command.slice(0, typed);
       ctx.fillStyle = P.text;
-      ctx.fillText(prompt, 52, 231);
+      if (!inTerminal) ctx.fillText(prompt, 52, 231);
       if (!outputVisible && cursorOn) ctx.fillRect(55 + ctx.measureText(prompt).width, 202, 15, 28);
-      if (outputVisible) {
+      if (outputVisible && !inTerminal) {
         ctx.font = '25px "Press Start 2P", monospace';
         ctx.fillText('Hector Maldonado', 52, 322);
         ctx.font = '34px "Share Tech Mono", monospace';
@@ -369,6 +401,12 @@ const T = document.documentElement.lang === 'es'
         ctx.fillStyle = P.dim;
         ctx.fillText('DevOps · Kubernetes · GitOps', 52, 490);
         ctx.fillText('AWS · Azure · GreenLake', 52, 530);
+        if (settled) {
+          ctx.fillStyle = P.text;
+          ctx.fillText('$ ' + terminal.hint, 52, 582);
+          if (cursorOn) ctx.fillRect(56 + ctx.measureText('$ ' + terminal.hint).width, 558, 13, 26);
+          ctx.fillStyle = P.dim;
+        }
         ctx.save();
         ctx.fillStyle = P.text;
         ctx.globalAlpha = .32 + .68 * (1 + Math.cos(scanClock * Math.PI * 2 / 1.45)) / 2;
@@ -410,6 +448,8 @@ const T = document.documentElement.lang === 'es'
       ctx.font = '23px "Share Tech Mono", monospace';
       ctx.fillText(T.soundTap, 52, 674);
     }
+    degauss.draw(ctx, textureDelta);
+    ctx.drawImage(vignette, 0, 0);
     scrTex.needsUpdate = true;
   }
 
@@ -422,12 +462,15 @@ const T = document.documentElement.lang === 'es'
   const group = new THREE.Group();
   scene.add(group);
 
+  // Built-in boxes: used only if the detailed model cannot be loaded.
+  const simpleBody = [];
   function box(w, h, d, mat, x, y, z) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;
     group.add(m);
+    simpleBody.push(m);
     return m;
   }
 
@@ -449,6 +492,7 @@ const T = document.documentElement.lang === 'es'
     m.castShadow = true;
     m.receiveShadow = true;
     group.add(m);
+    simpleBody.push(m);
     return m;
   }
 
@@ -458,7 +502,8 @@ const T = document.documentElement.lang === 'es'
   rbox(3.1, 2.55, 1.0, 0.35, platinum, 0, MY, -1.0);  // rear step 1
   rbox(2.2, 1.85, 0.7, 0.3, platinumDark, 0, MY, -1.75); // rear step 2
   rbox(3.2, 2.3, 0.15, 0.1, darkBezel, 0, MY, 0.48);  // dark bezel around the glass
-  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 1.93), scrMat);
+  const screenGeometry = curveScreen(new THREE.PlaneGeometry(2.85, 1.93, 32, 24));
+  const screenMesh = new THREE.Mesh(screenGeometry, scrMat);
   screenMesh.position.set(0, MY, 0.565);
   group.add(screenMesh);
 
@@ -471,9 +516,10 @@ const T = document.documentElement.lang === 'es'
   gg.addColorStop(0.42, 'rgba(255,255,255,0.03)');
   gg.addColorStop(1.00, 'rgba(255,255,255,0.00)');
   gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
+  const glassTex = new THREE.CanvasTexture(glassCv);
   const glass = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.85, 1.93),
-    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glassCv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
+    screenGeometry,
+    new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
   );
   glass.position.set(0, MY, 0.575);
   group.add(glass);
@@ -527,11 +573,13 @@ const T = document.documentElement.lang === 'es'
   const left = kbX - KB_W / 2 + 0.125;                      // inner left edge (margin 0.125)
   const keyTopY = kbY + KB_H / 2 + 0.03;
   const rowZ = r => kbZ - 0.54 + r * 0.27;                  // 5 rows, evenly spaced, centred in the depth
+  const keyMeshes = [];
   function key(w, x, z, mat) {
     const km = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.21), mat || keyMat);
     km.position.set(x, keyTopY, z);
     km.castShadow = true;
     group.add(km);
+    keyMeshes.push(km);
   }
   const mainX = i => left + 0.125 + i * 0.25;               // 14 columns, 0.25 pitch, 0.2 key
   for (let r = 0; r < 4; r++) for (let i = 0; i < 14; i++) key(0.2, mainX(i), rowZ(r));
@@ -540,6 +588,8 @@ const T = document.documentElement.lang === 'es'
   const padX = j => left + 3.5 + 0.25 + 0.125 + j * 0.25;   // numeric keypad: 4 columns after a 0.25 gap
   for (let r = 0; r < 5; r++) for (let j = 0; j < 4; j++) key(0.2, padX(j), rowZ(r));
 
+  const { update: updateKeyboard, shade: shadeKey } = createKeyboard(keyMeshes, () => pal().light);
+
   // MOUSE (single button) — on the desk, just right of the keypad
   const mouseMat = new THREE.MeshStandardMaterial({ color: 0xC9C6BC, roughness: 0.82 });
   const mX = kbX + KB_W / 2 + 0.55, mY = DESK + 0.07;
@@ -547,6 +597,7 @@ const T = document.documentElement.lang === 'es'
   const mouseLine = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.01), darkSlot);
   mouseLine.position.set(mX, mY + 0.075, kbZ - 0.15);
   group.add(mouseLine);
+  simpleBody.push(mouseLine);
   const cableGeo = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(mX, mY, kbZ - 0.36),
@@ -554,7 +605,40 @@ const T = document.documentElement.lang === 'es'
       new THREE.Vector3(2.0, DESK + 0.03, 1.6)
     ]), 16, 0.02, 6, false
   );
-  group.add(new THREE.Mesh(cableGeo, darkSlot));
+  const cable = new THREE.Mesh(cableGeo, darkSlot);
+  group.add(cable);
+  simpleBody.push(cable);
+
+  const updateFloppy = createFloppy(THREE, group, [1390, 1460, 1565, 1810, 1920, 1980, 2280, 2360, 2660, 2735]);
+
+  // Detailed computer modelled in GeoMeshy. ?mac=simple keeps the original boxes for comparison.
+  let bodyReady = false;
+  function useSimpleBody() {
+    for (const mesh of simpleBody) mesh.visible = true;
+    bodyReady = true;
+  }
+  if (new URLSearchParams(location.search).get('mac') === 'simple') {
+    useSimpleBody();
+  } else {
+    for (const mesh of simpleBody) mesh.visible = false;
+    loadModel(THREE, new URL('./honeoye.glb?v=1', import.meta.url), {
+      platinum: 0xA9A598, shade: 0x8F8B80, bezel: 0x15140e, slot: 0x45423b, key: 0xA9A598,
+    }).then(parts => {
+      for (const name of ['monitor', 'base', 'keyboard', 'mouse']) group.add(...parts[name]);
+      for (const mesh of keyMeshes) {
+        const wide = mesh.geometry.parameters.width > 1;
+        mesh.geometry = (wide ? parts.cap_space : parts.cap)[0].geometry;
+        shadeKey(mesh, 0x9E9A8E);
+      }
+      screenMesh.position.z = .53;
+      glass.position.z = .54;
+      led.position.z = .632;
+      bodyReady = true;
+    }).catch(error => {
+      console.warn('Detailed model unavailable:', error);
+      useSimpleBody();
+    });
+  }
 
   group.position.set(0, -1.55, 0);
 
@@ -569,6 +653,7 @@ const T = document.documentElement.lang === 'es'
   const heroContainer = document.getElementById('hero-container');
   const scrollHint    = document.getElementById('scroll-hint');
 
+  let pull = playIntro ? 1 : 0;   // 1 = camera pulled back to show the boot disk
   let scrollProg = 0, mouseX = 0, mouseY = 0, lerpMX = 0, lerpMY = 0, time = 0;
   let frame = null;
   let lastFrame = null;
@@ -585,10 +670,24 @@ const T = document.documentElement.lang === 'es'
     mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
   });
 
+  function smoothstep(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  // Keep the command buttons just below the glass, inside the window.
+  function placeCommands() {
+    const distance = Math.max(1.93 / .84, 2.85 / (camera.aspect * .96));
+    const below = window.innerHeight * (.5 + (.965 + .06) / distance);
+    terminal.place(Math.round(below + 10));
+    const glassHeight = window.innerHeight * 1.93 / distance;
+    const glassWidth = glassHeight * 2.85 / 1.93;
+    const row = below - glassHeight + glassHeight * 568 / 694;
+    // The terminal fills the glass once it is open, so the whole picture accepts the tap.
+    const tall = terminal.active ? glassHeight * .8 : 44;
+    terminal.placeField(Math.round((window.innerWidth - glassWidth) / 2), Math.round(terminal.active ? below - tall : row - 22),
+      Math.round(glassWidth * (terminal.active ? 1 : .5)), Math.round(tall));
+  }
   function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
   let bgEnd = '#F0C8A8';
   function readBg(){ const v = getComputedStyle(document.documentElement).getPropertyValue('--peach').trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) bgEnd = v; }
-  readBg(); window.addEventListener('themechange', () => { readBg(); glow.color.setHex(pal().light); });
+  readBg(); window.addEventListener('themechange', () => { readBg(); glow.color.setHex(pal().light); degauss.start(); });
   function lerpColor(c1, c2, t) {
     const h = s => [parseInt(s.slice(1,3),16), parseInt(s.slice(3,5),16), parseInt(s.slice(5,7),16)];
     const [r1,g1,b1]=h(c1), [r2,g2,b2]=h(c2);
@@ -597,9 +696,10 @@ const T = document.documentElement.lang === 'es'
 
   function animate(now) {
     frame = requestAnimationFrame(animate);
-    time += lastFrame === null ? 0 : Math.min(now - lastFrame, 50) / 1000;
+    const delta = lastFrame === null ? 0 : Math.min(now - lastFrame, 50) / 1000;
+    time += delta;
     lastFrame = now;
-    if (Number.isFinite(elapsed)) {
+    if (Number.isFinite(elapsed) && bodyReady) {
       if (introStart === null) {
         introStart = now;
         if (scrollProg <= .025) audio.start();
@@ -612,11 +712,15 @@ const T = document.documentElement.lang === 'es'
       }
     }
     if (now - lastTexture >= 1000 / 30) {
+      textureDelta = time - scanClock;
       scanClock = time;
       scanY = (time * 360) % (scrCanvas.height + 56);
       cursorOn = Math.floor(time / .6) % 2 === 0;
       drawCRTContent();
       lastTexture = now;
+      const usable = scrollProg <= .025 && !Number.isFinite(elapsed);
+      terminal.show(usable);
+      if (usable) placeCommands();
     }
 
     const pA = Math.min(1, scrollProg / 0.45);
@@ -638,10 +742,22 @@ const T = document.documentElement.lang === 'es'
     const startY = screenMesh.position.y + group.position.y + .06;
     camera.position.y = lerp(startY, .2, p1);
     camera.position.x = lerp(0, -0.5 * portrait, p1);              // the rotated keyboard swings left: re-centre
-    camera.lookAt(camera.position.x, lerp(startY, 0, p1), 0);
+    let lookY = lerp(startY, 0, p1);
+    // Intro: start further back while the disk goes in, then move up to the glass.
+    const pullTarget = Number.isFinite(elapsed) ? 1 - smoothstep((elapsed - 1200) / 1000) : 0;
+    pull += (pullTarget - pull) * Math.min(1, delta * 14);
+    const back = pull * (1 - p1);
+    camera.position.z += (zStart - .565) * .95 * back;
+    camera.position.y += .35 * back;
+    lookY -= .75 * back;
+    updateFloppy(elapsed);
+    camera.lookAt(camera.position.x, lookY, 0);
     camera.fov = lerp(28, 42, p1);
     camera.updateProjectionMatrix();
-    group.rotation.y = lerp(0, -0.48, p2) + lerpMX * .08 * p1; // tilt solo en fase 2
+    glassTex.offset.set(-lerpMX * .1, lerpMY * .07);
+    group.rotation.y = lerp(0, -0.48, p2) - .3 * back + lerpMX * .08 * p1; // tilt solo en fase 2
+
+    updateKeyboard(scrollProg, delta);
 
     group.position.y = -1.55 + Math.sin(time * 1.1) * lerp(0.06, 0.02, pA);
 

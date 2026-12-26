@@ -104,6 +104,10 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
       });
     }
 
+    // The boot disk drops into the drive.
+    noise(sec(1215), .07, .6, 420, 1.1);
+    tone(sec(1225), 150, .09, .16, { end: 62 });
+
     // The disk motor bed and staggered head seeks sit under the progress bar.
     for (const [index, at] of [1390, 1460, 1565, 1810, 1920, 1980, 2280, 2360, 2660, 2735].entries()) {
       noise(sec(at), .085, .23, 480 + (index % 3) * 140, 2.6);
@@ -137,9 +141,17 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
     noise(portraitAt(.94), .053, .29, 560, 1.45);
   }
 
+  // One key typed by the visitor.
+  function key(enter) {
+    if (!enabled || context.state !== 'running') return;
+    const at = context.currentTime + .005;
+    noise(at, enter ? .08 : .034, .7, enter ? 880 : 1700 + Math.random() * 600, .8);
+    tone(at, enter ? 184 : 250, .05, .16, { end: enter ? 79 : 112, attack: .004 });
+  }
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
 
-  return { supported: Boolean(AudioContext), setEnabled, start, stop };
+  return { supported: Boolean(AudioContext), setEnabled, start, stop, key };
 }
