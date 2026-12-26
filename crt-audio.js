@@ -160,6 +160,12 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
   }
 
   // Single mouse button.
+  // One notch of the contrast and brightness wheels.
+  function notch() {
+    if (!enabled || context.state !== 'running') return;
+    noise(context.currentTime + .002, .018, .22, 2600, 2.2);
+  }
+
   function click() {
     if (!enabled || context.state !== 'running') return;
     const at = context.currentTime + .005;
@@ -171,5 +177,5 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
     if (document.hidden) stop();
   });
 
-  return { supported: Boolean(AudioContext), get running() { return enabled && context.state === 'running'; }, setEnabled, start, stop, key, power, click };
+  return { supported: Boolean(AudioContext), get running() { return enabled && context.state === 'running'; }, setEnabled, start, stop, key, power, click, notch };
 }

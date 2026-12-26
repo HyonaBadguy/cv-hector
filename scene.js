@@ -1,6 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
-import { createCrtAudio } from './crt-audio.js?v=7';
-import { createDegauss, createFloppy, createKeyboard, createNetwork, createPower, createSilhouette, createVignette, curveScreen, drawArrow } from './crt-effects.js?v=4';
+import { createCrtAudio } from './crt-audio.js?v=8';
+import { createDegauss, createDials, createFloppy, createKeyboard, createLegends, createNetwork, createPower, createSilhouette, createVignette, curveScreen, drawArrow, drawDialIcon, fitCap, keyLayout } from './crt-effects.js?v=7';
 import { loadModel } from './crt-model.js?v=2';
 import { createTerminal } from './crt-terminal.js?v=3';
 
@@ -592,7 +592,10 @@ const T = document.documentElement.lang === 'es'
     new THREE.MeshStandardMaterial({ map: logoTex, transparent: true, roughness: 0.9, depthWrite: false })
   );
   logo.position.set(-1.2, 0.0, 1.792);
-  group.add(logo);
+  // Everything fixed to the front of the computer moves with it.
+  const front = new THREE.Group();
+  group.add(front);
+  front.add(logo);
 
 
   // DESK LEVEL: keyboard and mouse rest on the same surface as the base (base bottom = -0.25)
@@ -600,25 +603,22 @@ const T = document.documentElement.lang === 'es'
 
   // EXTENDED KEYBOARD — keys laid out on a grid that fits the body exactly
   const KB_W = 5.0, KB_D = 1.7, KB_H = 0.22;
-  const kbX = 0.4, kbZ = 3.55, kbY = DESK + KB_H / 2;       // body centre
+  const kbX = 0.4, kbZ = 2.9, kbY = DESK + KB_H / 2;       // body centre
   rbox(KB_W, KB_H, KB_D, 0.08, platinum, kbX, kbY, kbZ);
   const left = kbX - KB_W / 2 + 0.125;                      // inner left edge (margin 0.125)
   const keyTopY = kbY + KB_H / 2 + 0.03;
   const rowZ = r => kbZ - 0.54 + r * 0.27;                  // 5 rows, evenly spaced, centred in the depth
   const keyMeshes = [];
-  function key(w, x, z, mat) {
-    const km = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.21), mat || keyMat);
-    km.position.set(x, keyTopY, z);
+  const layout = keyLayout(3.5, 1, .27);
+  keyMat.map = keyMat.emissiveMap = createLegends(THREE, layout);
+  for (const spec of layout) {
+    const km = new THREE.Mesh(fitCap(THREE, new THREE.BoxGeometry(spec.w, 0.06, spec.d), spec), keyMat);
+    km.position.set(left + (spec.pad ? 3.75 : 0) + spec.x, keyTopY, rowZ(0) + spec.z);
     km.castShadow = true;
+    km.userData.key = spec;
     group.add(km);
     keyMeshes.push(km);
   }
-  const mainX = i => left + 0.125 + i * 0.25;               // 14 columns, 0.25 pitch, 0.2 key
-  for (let r = 0; r < 4; r++) for (let i = 0; i < 14; i++) key(0.2, mainX(i), rowZ(r));
-  for (let i = 0; i < 3; i++) { key(0.2, mainX(i), rowZ(4)); key(0.2, mainX(11 + i), rowZ(4)); }
-  key(1.95, (mainX(3) + mainX(10)) / 2, rowZ(4));           // space bar
-  const padX = j => left + 3.5 + 0.25 + 0.125 + j * 0.25;   // numeric keypad: 4 columns after a 0.25 gap
-  for (let r = 0; r < 5; r++) for (let j = 0; j < 4; j++) key(0.2, padX(j), rowZ(r));
 
   const { update: updateKeyboard, shade: shadeKey, press: pressKey, release: releaseKeys } = createKeyboard(keyMeshes, () => pal().light);
 
@@ -641,7 +641,7 @@ const T = document.documentElement.lang === 'es'
   group.add(cable);
   simpleBody.push(cable);
 
-  const updateFloppy = createFloppy(THREE, group, [1390, 1460, 1565, 1810, 1920, 1980, 2280, 2360, 2660, 2735]);
+  const updateFloppy = createFloppy(THREE, front, [1390, 1460, 1565, 1810, 1920, 1980, 2280, 2360, 2660, 2735]);
 
   // Monitor switch, over the modelled one so it can sink when pressed.
   const powerButton = new THREE.Mesh(new THREE.BoxGeometry(.175, .135, .06), new THREE.MeshStandardMaterial({ color: 0xA6A298, roughness: .8 }));
@@ -652,9 +652,14 @@ const T = document.documentElement.lang === 'es'
   powerArea.position.set(1.72, MY - 1.38, .62);
   group.add(powerArea);
 
+  // Contrast and brightness: they come with the detailed model.
+  const dials = createDials(THREE, scrMat);
+  dials.group.visible = false;
+  group.add(dials.group);
+
   // The 3D mouse slides on the desk and steers the arrow on the screen.
   const mouse = new THREE.Group();
-  const mouseHome = new THREE.Vector3(3.45, 0, 3.55);
+  const mouseHome = new THREE.Vector3(3.45, 0, kbZ);
   const mouseCable = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x8F8B80, roughness: .85 }));
   mouseCable.castShadow = true;
   function drawCable() {
@@ -662,8 +667,8 @@ const T = document.documentElement.lang === 'es'
     mouseCable.geometry.dispose();
     mouseCable.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
       new THREE.Vector3(x, -.19, z - .38), new THREE.Vector3(x - .02, -.225, z - .62),
-      new THREE.Vector3(lerp(x, 3.0, .35), -.23, lerp(z - .62, 1.9, .5)),
-      new THREE.Vector3(2.55, -.23, 1.72), new THREE.Vector3(1.95, -.23, 1.55),
+      new THREE.Vector3(lerp(x, 3.0, .35), -.23, lerp(z - .62, 1.4, .6)),
+      new THREE.Vector3(2.75, -.23, 1.45), new THREE.Vector3(2.45, -.2, 1.62), new THREE.Vector3(2.4, -.16, 1.84),
     ]), 28, .02, 7, false);
   }
 
@@ -679,25 +684,58 @@ const T = document.documentElement.lang === 'es'
     useSimpleBody();
   } else {
     for (const mesh of simpleBody) mesh.visible = false;
-    loadModel(THREE, new URL('./honeoye.glb?v=1', import.meta.url), {
+    loadModel(THREE, new URL('./honeoye.glb?v=3', import.meta.url), {
       platinum: 0xA9A598, shade: 0x8F8B80, bezel: 0x15140e, slot: 0x45423b, key: 0xA9A598,
     }).then(parts => {
       for (const name of ['monitor', 'base', 'keyboard']) group.add(...parts[name]);
-      // The cable is redrawn while the mouse moves, so the modelled one stays out.
-      mouse.add(...parts.mouse.filter(mesh => mesh.material.color.getHex() !== 0x8F8B80));
+      mouse.add(...parts.mouse);
       group.add(mouse);
       drawCable();
       group.add(mouseCable);
-      powerButton.position.z = powerButton.userData.rest = .632;
-      powerButton.material.color.setHex(0x8F8B80);
+      // The monitor stands on its tilt plate; its switch sits in the lip under the screen.
+      const lift = .35;
+      for (const part of [screenMesh, glass, glow, led]) part.position.y += lift;
+      powerButton.position.set(1.62, .54, powerButton.userData.rest = .575);
+      powerButton.scale.set(1.25, .7, 1);
+      powerArea.position.set(1.62, .54, .6);
+      powerButton.material.color.setHex(0x9A968A);
+      const symbol = document.createElement('canvas');
+      symbol.width = symbol.height = 64;
+      drawDialIcon(symbol.getContext('2d'), 'power');
+      const label = new THREE.Mesh(new THREE.PlaneGeometry(.075 / 1.25, .075 / .7),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(symbol), transparent: true, depthWrite: false }));
+      label.position.z = .032;
+      powerButton.add(label);
+      const gap = new THREE.Mesh(new THREE.PlaneGeometry(.236, .111), new THREE.MeshBasicMaterial({ color: 0x35332c }));
+      gap.position.set(1.62, .54, .574);
+      group.add(gap);
       for (const mesh of keyMeshes) {
-        const wide = mesh.geometry.parameters.width > 1;
-        mesh.geometry = (wide ? parts.cap_space : parts.cap)[0].geometry;
+        mesh.geometry = fitCap(THREE, parts.cap[0].geometry, mesh.userData.key, { w: .2, d: .21 });
         shadeKey(mesh, 0x9E9A8E);
       }
       screenMesh.position.z = .53;
       glass.position.z = .54;
-      led.position.z = .632;
+      led.position.set(1.62, led.position.y, .62);
+      led.scale.set(1.5, .45, .3);
+      dials.group.visible = true;
+      // Front of the computer: bowed, so the badge is bent to follow it.
+      front.position.set(0, .07, -1);
+      updateFloppy.lamp.position.set(1.68, .04, 1.735);
+      const badge = new THREE.PlaneGeometry(1.45 * .72, .29 * .72, 16, 1).translate(-1.36, -.125, 0);
+      const spot = badge.attributes.position;
+      for (let i = 0; i < spot.count; i++) spot.setZ(i, 1.746 + .09 * (1 - (spot.getX(i) / 2.05) ** 2));
+      logo.geometry = badge;
+      logo.position.set(0, 0, 0);
+      // Small berries on the monitor and on the keyboard bar.
+      const berry = new THREE.PlaneGeometry(.18, .172);
+      const corner = berry.attributes.uv;
+      for (let i = 0; i < corner.count; i++) corner.setX(i, corner.getX(i) * 215 / 1024);
+      const onMonitor = new THREE.Mesh(berry, logo.material);
+      onMonitor.position.set(-1.62, led.position.y, .625);
+      const onKeyboard = new THREE.Mesh(berry, logo.material);
+      onKeyboard.position.set(-1.75, .0365, kbZ - .92);
+      onKeyboard.rotation.x = -Math.PI / 2;
+      group.add(onMonitor, onKeyboard);
       group.visible = bodyReady = true;
     }).catch(error => {
       console.warn('Detailed model unavailable:', error);
@@ -778,9 +816,10 @@ const T = document.documentElement.lang === 'es'
   function pick(event) {
     if (Number.isFinite(elapsed) || scrollProg > .95) return null;
     aim(event);
-    const hit = ray.intersectObjects([powerArea, screenMesh, ...keyMeshes, ...mouse.children], false)[0]?.object;
+    const hit = ray.intersectObjects([powerArea, ...(dials.group.visible ? dials.areas : []), screenMesh, ...keyMeshes, ...mouse.children], false)[0]?.object;
     if (!hit) return null;
     if (hit === powerArea) return { kind: 'power' };
+    if (hit.userData.dial) return { kind: 'dial', dial: hit.userData.dial };
     if (hit === screenMesh) return power.on ? null : { kind: 'wake' };
     return hit.parent === mouse ? { kind: 'mouse' } : { kind: 'key', mesh: hit };
   }
@@ -790,7 +829,7 @@ const T = document.documentElement.lang === 'es'
     return ray.ray.intersectPlane(desk, deskPoint) ? group.worldToLocal(deskPoint.clone()) : null;
   }
   function moveMouse(x, z) {
-    const range = { left: 3.24, right: camera.aspect < .8 ? 3.75 : 4.2, far: 2.95, near: 4.15 };
+    const range = { left: 3.24, right: camera.aspect < .8 ? 3.75 : 4.2, far: kbZ - .6, near: kbZ + .3 };
     x = Math.max(range.left, Math.min(range.right, x));
     z = Math.max(range.far, Math.min(range.near, z));
     mouse.position.set(x - mouseHome.x, 0, z - mouseHome.z);
@@ -810,6 +849,9 @@ const T = document.documentElement.lang === 'es'
       else if (text) terminal.type(text, true);
       arrow.shownAt = -Infinity;
       withSound(() => audio.key(text === 'Enter'));
+    } else if (target.kind === 'dial') {
+      drag = { id: event.pointerId, dial: target.dial, from: dials.values[target.dial], x: event.clientX, y: event.clientY };
+      canvas.style.cursor = 'ew-resize';
     } else if (target.kind === 'mouse') {
       const start = pointOnDesk(event);
       if (!start) return;
@@ -829,12 +871,16 @@ const T = document.documentElement.lang === 'es'
   canvas.addEventListener('pointermove', event => {
     if (drag) {
       if (event.pointerId !== drag.id) return;
+      if (drag.dial) {
+        if (dials.set(drag.dial, drag.from + (event.clientX - drag.x) / 110)) withSound(audio.notch);
+        return;
+      }
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 4) drag.moved = true;
       const point = drag.moved && pointOnDesk(event);
       if (point) moveMouse(point.x + drag.dx, point.z + drag.dz);
     } else if (event.pointerType === 'mouse') {
       const kind = pick(event)?.kind;
-      canvas.style.cursor = kind === 'mouse' ? 'grab' : kind ? 'pointer' : '';
+      canvas.style.cursor = kind === 'mouse' ? 'grab' : kind === 'dial' ? 'ew-resize' : kind ? 'pointer' : '';
     }
   });
   function endPointer(event) {
@@ -842,6 +888,11 @@ const T = document.documentElement.lang === 'es'
     const held = performance.now() - (powerButton.userData.pressedAt || 0);
     setTimeout(() => { powerButton.position.z = powerButton.userData.rest; }, Math.max(0, 150 - held));
     if (!drag || event.pointerId !== drag.id) return;
+    if (drag.dial) {
+      drag = null;
+      canvas.style.cursor = '';
+      return;
+    }
     if (!drag.moved && event.type === 'pointerup') {
       withSound(audio.click);
       if (Number.isFinite(arrow.shownAt) && power.on) terminal.clickAt(arrow.x, arrow.y);
@@ -851,9 +902,14 @@ const T = document.documentElement.lang === 'es'
   }
   canvas.addEventListener('pointerup', endPointer);
   canvas.addEventListener('pointercancel', endPointer);
-  // On touch screens the page must not scroll while the mouse is being dragged.
+  // Double click puts a wheel back to its factory setting.
+  canvas.addEventListener('dblclick', event => {
+    const target = pick(event);
+    if (target?.kind === 'dial') dials.set(target.dial, 0);
+  });
+  // On touch screens the page must not scroll while the mouse or a wheel is being dragged.
   canvas.addEventListener('touchstart', event => {
-    if (event.touches.length === 1 && pick(event.touches[0])?.kind === 'mouse') event.preventDefault();
+    if (event.touches.length === 1 && ['mouse', 'dial'].includes(pick(event.touches[0])?.kind)) event.preventDefault();
   }, { passive: false });
 
   function animate(now) {
@@ -902,7 +958,7 @@ const T = document.documentElement.lang === 'es'
     const portrait = Math.max(0, Math.min(1, (1.3 - asp) / 0.5));   // 0 on desktop → 1 on phones
     camera.position.z = lerp(zStart, zEnd, p1);
     const startY = screenMesh.position.y + group.position.y + .06;
-    camera.position.y = lerp(startY, .2, p1);
+    camera.position.y = lerp(startY, 2.6, p1);   // ends above the desk, so the key legends can be read
     camera.position.x = lerp(0, -0.5 * portrait, p1);              // the rotated keyboard swings left: re-centre
     let lookY = lerp(startY, 0, p1);
     // Intro: start further back while the disk goes in, then move up to the glass.
@@ -925,7 +981,8 @@ const T = document.documentElement.lang === 'es'
 
     ledMat.emissiveIntensity = power.on ? 0.9 + Math.sin(time * 2.5) * 0.3 : 0;
     ledMat.color.setHex(power.on ? 0x00CC44 : 0x1c2a1f);
-    glow.intensity = (0.55 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.05) * (1 - pA * 0.55) * power.level;
+    glow.intensity = (0.55 + Math.sin(time * 7.3) * 0.04 + Math.sin(time * 2.1) * 0.05) * (1 - pA * 0.55) * power.level * (1 + dials.values.brightness * .6);
+    dials.follow(power.level);
 
     scene.background = lerpColor(pal().bgStart, bgEnd, pA);
 
