@@ -159,13 +159,13 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
     tone(at + .02, on ? 90 : 1900, on ? .5 : .38, on ? .2 : .08, { end: on ? 118 : 60, type: on ? 'triangle' : 'sine', attack: .02, body: .5 });
   }
 
-  // Single mouse button.
   // One notch of the contrast and brightness wheels.
   function notch() {
     if (!enabled || context.state !== 'running') return;
-    noise(context.currentTime + .002, .018, .22, 2600, 2.2);
+    noise(context.currentTime + .004, .03, 1.7, 2100, 1);
   }
 
+  // Single mouse button.
   function click() {
     if (!enabled || context.state !== 'running') return;
     const at = context.currentTime + .005;

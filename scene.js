@@ -1,5 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
-import { createCrtAudio } from './crt-audio.js?v=8';
+import { createCrtAudio } from './crt-audio.js?v=9';
 import { createDegauss, createDials, createFloppy, createKeyboard, createLegends, createNetwork, createPower, createSilhouette, createVignette, curveScreen, drawArrow, drawDialIcon, fitCap, keyLayout } from './crt-effects.js?v=7';
 import { loadModel } from './crt-model.js?v=2';
 import { createTerminal } from './crt-terminal.js?v=3';
@@ -170,16 +170,29 @@ const T = document.documentElement.lang === 'es'
   const arrow = { x: 0, y: 0, shownAt: -Infinity };   // hides when idle or while typing
 
   // Pointer actions on the model count as the gesture browsers require before playing sound.
+  let waitingSound = null;
   async function withSound(play) {
     if (!soundWanted || !audio.supported) return;
+    if (audio.running) return play();
+    // The page may have opened below the intro, where sound was never started. On touch screens the
+    // browser only allows it when the finger lifts, so the sound waits for that moment.
+    waitingSound = { play, at: performance.now() };
+    unlockSound();
+  }
+  async function unlockSound() {
+    if (!waitingSound || !soundWanted) return;
     try {
-      // The page may have opened below the intro, where sound was never started.
-      if (!audio.running) updateSoundIcon(!await audio.setEnabled(true));
-      play();
+      const enabled = await audio.setEnabled(true);
+      updateSoundIcon(!enabled);
+      const waiting = waitingSound;
+      if (!enabled || !waiting) return;
+      waitingSound = null;
+      if (performance.now() - waiting.at < 1200) waiting.play();
     } catch (error) {
       console.warn('Sound unavailable:', error);
     }
   }
+  for (const type of ['pointerup', 'touchend', 'click']) document.addEventListener(type, unlockSound);
   function switchMonitor(on) {
     if (power.on === on) return;
     power.set(on);
@@ -990,7 +1003,7 @@ const T = document.documentElement.lang === 'es'
     scrollHint.style.opacity = Math.max(0, 1 - scrollProg * 6);
     scrollHint.style.visibility = 'hidden'; // The terminal supplies the scroll hint.
 
-    soundButton.hidden = !audio.supported || scrollProg > .025;
+    soundButton.hidden = !audio.supported || scrollProg > .95;   // reachable while the computer can be used
     renderer.render(scene, camera);
   }
   skip.hidden = !playIntro;
