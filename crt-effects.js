@@ -136,7 +136,8 @@ const ROWS = [
 
 // 3D keys: a ripple when the keyboard comes into view, and they follow the visitor's real keys.
 export function createKeyboard(meshes, getColor) {
-  const travel = .042;
+  const travel = .055;
+  const shortest = .15;   // seconds a key stays down, so a quick tap is still visible
   const middle = meshes.reduce((sum, mesh) => sum + mesh.position.x, 0) / meshes.length;
   const depth = meshes.reduce((sum, mesh) => sum + mesh.position.z, 0) / meshes.length;
   // Each key needs its own material to light up on its own.
@@ -148,6 +149,8 @@ export function createKeyboard(meshes, getColor) {
     base: mesh.material.color.clone(),
     distance: Math.hypot(mesh.position.x - middle, mesh.position.z - depth),
     pressed: 0,
+    clicked: false,
+    downFor: Infinity,
   }));
   const held = new Set();
   let wave = Infinity;
@@ -172,8 +175,9 @@ export function createKeyboard(meshes, getColor) {
     for (const key of keys) {
       const local = (wave - key.distance * .42) / .34;
       const ripple = local > 0 && local < 1 ? Math.sin(local * Math.PI) : 0;
-      const target = Math.max(held.has(key.code) ? 1 : 0, ripple);
-      key.pressed += (target - key.pressed) * Math.min(1, delta * 28);
+      key.downFor += delta;
+      const target = Math.max(held.has(key.code) || key.clicked || key.downFor < shortest ? 1 : 0, ripple);
+      key.pressed += (target - key.pressed) * Math.min(1, delta * (target > key.pressed ? 45 : 18));
       key.mesh.position.y = key.top - travel * key.pressed;
       // Darken the platinum so the phosphor colour reads instead of washing out to white.
       key.mesh.material.color.copy(key.base).multiplyScalar(1 - .75 * key.pressed);
@@ -181,7 +185,19 @@ export function createKeyboard(meshes, getColor) {
       key.mesh.material.emissiveIntensity = .85 * key.pressed;
     }
   }
-  return { update, shade };
+  // Keys pressed with the pointer on the 3D model.
+  function press(mesh) {
+    const { code } = keys.find(key => key.mesh === mesh);
+    // Enter and the keypad zero are drawn as two pieces: both go down together.
+    for (const key of keys) {
+      if (key.code !== code) continue;
+      key.clicked = true;
+      key.downFor = 0;
+    }
+    return code;
+  }
+  function release() { for (const key of keys) key.clicked = false; }
+  return { update, shade, press, release };
 }
 
 // Curved tube: the glass bulges and the picture bows with it. The rim stays flat against the bezel.
@@ -251,4 +267,51 @@ export function createFloppy(THREE, group, seeks) {
     const reading = seeks.some(at => elapsed >= at && elapsed < at + 85);
     lamp.material.color.setHex(reading ? 0xffb02e : 0x1a1408);
   };
+}
+
+// Monitor switch: the picture collapses to a line and a dot, and opens again the same way.
+export function createPower(source) {
+  const copy = document.createElement('canvas');
+  copy.width = source.width;
+  copy.height = source.height;
+  const copyCtx = copy.getContext('2d');
+  let on = true;
+  let level = 1;   // 0 = dark, 1 = full picture
+  return {
+    get on() { return on; },
+    get level() { return level; },
+    set(value) { on = value; },
+    draw(ctx, color, delta) {
+      level = Math.max(0, Math.min(1, level + (on ? delta / .55 : -delta / .45)));
+      if (level === 1) return;
+      const { width, height } = source;
+      copyCtx.drawImage(source, 0, 0);
+      ctx.fillStyle = '#050503';
+      ctx.fillRect(0, 0, width, height);
+      if (level === 0) return;
+      const tall = Math.max(4, height * smooth((level - .4) / .6));
+      const wide = Math.max(6, width * smooth(level / .4));
+      ctx.drawImage(copy, (width - wide) / 2, (height - tall) / 2, wide, tall);
+      ctx.save();
+      ctx.globalAlpha = 1 - smooth((level - .4) / .6);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fillRect((width - wide) / 2, (height - tall) / 2, wide, tall);
+      ctx.restore();
+    },
+  };
+}
+
+// Arrow in the spirit of early 90s desktops: black with a white outline.
+const ARROW = [
+  'w', 'ww', 'wbw', 'wbbw', 'wbbbw', 'wbbbbw', 'wbbbbbw', 'wbbbbbbw', 'wbbbbbbbw', 'wbbbbbbbbw',
+  'wbbbbbwwwww', 'wbbwbbw', 'wbw wbbw', 'ww  wbbw', 'w    wbbw', '     wbbw', '      ww',
+];
+export function drawArrow(ctx, x, y, cell = 3) {
+  ARROW.forEach((line, row) => [...line].forEach((pixel, column) => {
+    if (pixel === ' ') return;
+    ctx.fillStyle = pixel === 'w' ? '#fff' : '#000';
+    ctx.fillRect(Math.round(x) + column * cell, Math.round(y) + row * cell, cell, cell);
+  }));
 }

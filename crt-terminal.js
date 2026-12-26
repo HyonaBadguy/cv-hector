@@ -131,32 +131,52 @@ export function createTerminal({ language, host, isReady, onKey }) {
   document.addEventListener('keydown', event => {
     if (!isReady() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    if (event.key === 'Enter') {
-      if (!buffer) return;          // Enter keeps working on links and buttons
-      event.preventDefault();
+    if (type(event.key)) event.preventDefault();
+  });
+
+  // Returns true when the terminal used the key. Enter and Space keep working on links and buttons.
+  function type(key, silent = false) {
+    if (key === 'Escape') {
+      if (buffer) buffer = '';
+      else if (active) run('whoami');
+      return false;
+    }
+    if (key === 'Enter') {
+      if (!buffer) return false;
       const command = buffer;
       buffer = '';
       run(command);
-      onKey(true);
-    } else if (event.key === 'Backspace') {
-      if (!buffer) return;
-      event.preventDefault();
+    } else if (key === 'Backspace') {
+      if (!buffer) return false;
       buffer = buffer.slice(0, -1);
-      onKey(false);
-    } else if (event.key === 'Escape') {
-      if (buffer) buffer = '';
-      else if (active) run('whoami');
-    } else if (event.key.length === 1 && (event.key !== ' ' || buffer)) {
-      event.preventDefault();
-      if (buffer.length < 36) buffer += event.key;
+    } else if (key.length === 1 && (key !== ' ' || buffer)) {
+      if (buffer.length < 36) buffer += key;
       active = true;
-      onKey(false);
+    } else {
+      return false;
     }
-  });
+    if (!silent) onKey(key === 'Enter');
+    return true;
+  }
 
   return {
     hint: touch ? L.hintTouch : L.hintKeys,
     get active() { return active; },
+    type,
+    // Click of the on-screen arrow: the hint opens the help, and a listed command runs.
+    clickAt(x, y) {
+      if (!active) {
+        if (x < 500 && y > 545 && y < 600) run(language === 'es' ? 'ayuda' : 'help');
+        return;
+      }
+      const line = lines.slice(-(ROWS - 1))[Math.floor((y - 206 + 27) / 35)];
+      const word = line && !line.prompt && !line.text.startsWith(' ') ? line.text.split(/\s+/)[0] : '';
+      const name = Object.hasOwn(L.aliases, word) ? L.aliases[word] : word;
+      if (word && (Object.hasOwn(L.commands, name) || name === 'whoami' || name === 'clear')) {
+        buffer = '';
+        run(word);
+      }
+    },
     show(visible) {
       if (bar.hidden === visible) bar.hidden = !visible;
       if (field && field.form.hidden === visible) field.form.hidden = !visible;

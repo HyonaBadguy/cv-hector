@@ -145,13 +145,31 @@ export function createCrtAudio({ bootDuration, typingDelay, charDelay, keyCount,
   function key(enter) {
     if (!enabled || context.state !== 'running') return;
     const at = context.currentTime + .005;
-    noise(at, enter ? .08 : .034, .7, enter ? 880 : 1700 + Math.random() * 600, .8);
-    tone(at, enter ? 184 : 250, .05, .16, { end: enter ? 79 : 112, attack: .004 });
+    // Attack, lower body and release tick, like the typing in the intro but closer.
+    noise(at, enter ? .085 : .04, 1.7, enter ? 880 : 1700 + Math.random() * 500, .8);
+    tone(at, enter ? 184 : 235 + Math.random() * 30, enter ? .09 : .06, .5, { end: enter ? 79 : 105, attack: .004 });
+    noise(at + (enter ? .09 : .055), .028, .7, 2300, 1);
+  }
+
+  // Monitor switch: relay click, then the tube whine rising or dying away.
+  function power(on) {
+    if (!enabled || context.state !== 'running') return;
+    const at = context.currentTime + .005;
+    noise(at, .05, 1.6, on ? 820 : 620, 1.1);
+    tone(at + .02, on ? 90 : 1900, on ? .5 : .38, on ? .2 : .08, { end: on ? 118 : 60, type: on ? 'triangle' : 'sine', attack: .02, body: .5 });
+  }
+
+  // Single mouse button.
+  function click() {
+    if (!enabled || context.state !== 'running') return;
+    const at = context.currentTime + .005;
+    noise(at, .024, 1.5, 2500, 1.2);
+    noise(at + .07, .02, .9, 3100, 1.2);
   }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
 
-  return { supported: Boolean(AudioContext), setEnabled, start, stop, key };
+  return { supported: Boolean(AudioContext), get running() { return enabled && context.state === 'running'; }, setEnabled, start, stop, key, power, click };
 }
