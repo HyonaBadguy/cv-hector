@@ -3,7 +3,7 @@ const TYPES = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Fl
 const SIZES = { SCALAR: 1, VEC3: 3, VEC4: 4 };
 
 export async function loadModel(THREE, url, colors) {
-  const response = await fetch(url);
+  const response = await fetch(url, AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {});
   if (!response.ok) throw new Error(`Model: HTTP ${response.status}`);
   const file = await response.arrayBuffer();
   const view = new DataView(file);

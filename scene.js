@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js';
 import { createCrtAudio } from './crt-audio.js?v=7';
 import { createDegauss, createFloppy, createKeyboard, createNetwork, createPower, createSilhouette, createVignette, curveScreen, drawArrow } from './crt-effects.js?v=4';
-import { loadModel } from './crt-model.js?v=1';
+import { loadModel } from './crt-model.js?v=2';
 import { createTerminal } from './crt-terminal.js?v=3';
 
 // Mac LC III 3D hero scene.
@@ -668,10 +668,12 @@ const T = document.documentElement.lang === 'es'
   }
 
   // Detailed computer modelled in GeoMeshy. ?mac=simple keeps the original boxes for comparison.
+  // Nothing is shown until the body is there, or loose parts would float in the dark.
   let bodyReady = false;
+  group.visible = false;
   function useSimpleBody() {
     for (const mesh of simpleBody) mesh.visible = true;
-    bodyReady = true;
+    group.visible = bodyReady = true;
   }
   if (new URLSearchParams(location.search).get('mac') === 'simple') {
     useSimpleBody();
@@ -696,7 +698,7 @@ const T = document.documentElement.lang === 'es'
       screenMesh.position.z = .53;
       glass.position.z = .54;
       led.position.z = .632;
-      bodyReady = true;
+      group.visible = bodyReady = true;
     }).catch(error => {
       console.warn('Detailed model unavailable:', error);
       useSimpleBody();
