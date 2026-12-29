@@ -244,8 +244,8 @@
 </style>
 <link rel="stylesheet" href="navigation.css?v=6"/>
 <link rel="preload" href="honeoye.glb?v=3" as="fetch" crossorigin media="(prefers-reduced-motion: no-preference)"/>
-<link rel="stylesheet" href="portfolio.css?v=12"/>
-<script src="navigation.js?v=3" defer></script>
+<link rel="stylesheet" href="portfolio.css?v=13"/>
+<script src="navigation.js?v=4" defer></script>
 </head>
 <body>
 
@@ -282,6 +282,16 @@
 
 
     <div id="scroll-hint">▼ &nbsp; desliza &nbsp; ▼</div>
+  </div>
+</div>
+
+<!-- Shown once the visitor has scrolled past the computer -->
+<div class="cv-banner" id="cv-banner">
+  <button class="cv-banner-toggle" type="button" aria-expanded="true" aria-controls="cv-banner-body" aria-label="Ocultar el banner del CV" title="Ocultar el banner del CV" data-hide="Ocultar el banner del CV" data-show="Mostrar el banner del CV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="cv-banner-body" id="cv-banner-body">
+    <p class="cv-banner-name">Hector Maldonado</p>
+    <p class="cv-banner-role">Ingeniero Cloud y de Plataformas de Datos</p>
+    <a href="cv-hector-maldonado.pdf" download>Descargar CV (en inglés)</a>
   </div>
 </div>
 

@@ -95,3 +95,91 @@
     animation: none;
   }
 }
+
+.cv-banner {
+  --banner-bg: #0a0800;
+  --banner-line: #74604e;
+  --banner-ink: #ffb300;
+  --banner-hover: #ffd27a;
+  position: fixed;
+  z-index: 40;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  background: var(--banner-bg);
+  border: 1px solid var(--banner-line);
+  color: var(--banner-ink);
+  text-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(.75rem);
+  transition: opacity .3s, transform .3s, visibility .3s;
+}
+[data-theme="dark"] .cv-banner {
+  --banner-bg: #07140a;
+  --banner-line: #386342;
+  --banner-ink: #b8ffc9;
+  --banner-hover: #d4ffdd;
+}
+.cv-banner.is-visible { opacity: 1; visibility: visible; transform: none; }
+.cv-banner-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  min-height: 44px;
+  border: 0;
+  border-inline-end: 1px solid var(--banner-line);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.cv-banner-toggle:hover { background: var(--banner-ink); color: var(--banner-bg); }
+.cv-banner-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.cv-banner.is-collapsed .cv-banner-toggle { width: 44px; border: 0; }
+.cv-banner.is-collapsed .cv-banner-toggle svg { transform: scaleX(-1); }
+.cv-banner-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.25rem;
+  align-items: center;
+  padding: .75rem 1rem;
+}
+.cv-banner.is-collapsed .cv-banner-body { display: none; }
+.cv-banner-name { font: 1rem/1.5 var(--pixel); }
+@media (min-width: 621px) { .cv-banner-name { width: max-content; } }   /* typing steps match the letters */
+.cv-banner-role { grid-row: 2; font-size: 1.1rem; }
+.cv-banner a {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  white-space: nowrap;
+  background: var(--banner-ink);
+  color: var(--banner-bg);
+  font-size: 1.05rem;
+  text-decoration: none;
+}
+.cv-banner a:hover { background: var(--banner-hover); }
+.cv-banner :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Wide windows: a narrow card that fits in the margin, clear of the text. */
+@media (min-width: 1400px) {
+  .cv-banner-body { display: block; width: 15.5rem; padding: .9rem; }
+  .cv-banner-name { font-size: .85rem; }
+  .cv-banner-role { font-size: 1rem; line-height: 1.35; margin-top: .3rem; }
+  .cv-banner a { display: flex; justify-content: center; margin-top: .8rem; padding: 0 .5rem; font-size: .95rem; }
+}
+@media (max-width: 620px) {
+  .cv-banner { right: .75rem; bottom: .75rem; }
+  .cv-banner:not(.is-collapsed) { left: .75rem; }
+  .cv-banner-toggle { width: 36px; }
+  .cv-banner-body { padding: .5rem .5rem .5rem .6rem; column-gap: .5rem; }
+  .cv-banner-name { font-size: .6rem; }
+  .cv-banner-role { display: none; }
+  .cv-banner a { grid-row: 1; padding: 0 .6rem; font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cv-banner { transition: none; } }
+@media print { .cv-banner { display: none; } }
